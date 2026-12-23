@@ -168,7 +168,7 @@ assertEq('init_enemiesToSpawn', ctx.__api.enemiesToSpawn, 8);
 assertEq('init_enemyHp', ctx.__api.enemyHp, 57.75);
 assertEq('init_enemySpeed', ctx.__api.enemySpeed, 30.8);
 assertEq('init_waveReward', ctx.__api.waveReward, 30);
-assert('live_heading_uses_v2147', els.levelTitle.textContent.includes('v2.14.7'));
+assert('live_heading_uses_v2148', els.levelTitle.textContent.includes('v2.14.8'));
 
 // Wave definitions used by spawning must match the previewed values.
 assertEq('wave1_hp', ctx.__api.WAVE_DEFS[0].enemyHp, 35);
@@ -1048,12 +1048,12 @@ report.checks.push({name:'victory_defeat_reject_targeting', ok: true});
 report.checks.push({name:'wave_preview_unchanged', ok: true});
 
 report.checks.push({name:'lives_baseline_v192', ok: ctx.__api.lives === 6});
-report.checks.push({name:'html_v2147_round_modal', ok: !!html && html.includes('v2.14.7') && html.includes('id="levelTitle"') && html.includes('id="roundOverlay"') && html.includes('id="gameOverOverlay"') && html.includes('id="coins">80')});
+report.checks.push({name:'html_v2148_round_modal', ok: !!html && html.includes('v2.14.8') && html.includes('id="levelTitle"') && html.includes('id="roundOverlay"') && html.includes('id="gameOverOverlay"') && html.includes('id="coins">80')});
 report.checks.push({name:'all_result_overlays_are_centered_fixed_layers', ok: !!css && css.includes('.round-overlay {') && css.includes('position: fixed;') && css.includes('.round-overlay[hidden]') && html.includes('id="gameOverOverlay" class="round-overlay"') && html.includes('id="challengeOverlay" class="round-overlay"')});
 report.checks.push({name:'tower_picker_shows_updated_prices_and_magic_feature', ok: !!html && html.includes('<span class="tcost">60 coins</span>') && html.includes('<span class="tfeature">Splash damage</span>')});
-report.checks.push({name:'manifest_v2147', ok: !!manifest && manifest.includes('"version":  "2.14.7"')});
-report.checks.push({name:'sw_v2147', ok: !!sw && sw.includes('v2.14.7')});
-report.checks.push({name:'docs_v2147', ok: (!!qg && qg.includes('v2.14.7')) || (!!readme && readme.includes('2.14.7'))});
+report.checks.push({name:'manifest_v2148', ok: !!manifest && manifest.includes('"version":  "2.14.8"')});
+report.checks.push({name:'sw_v2148', ok: !!sw && sw.includes('v2.14.8')});
+report.checks.push({name:'docs_v2148', ok: (!!qg && qg.includes('v2.14.8')) || (!!readme && readme.includes('2.14.8'))});
 report.checks.push({name:'twelve_unique_level_maps', ok: ctx.__api.LEVELS.length === 12 && new Set(ctx.__api.LEVELS.map(level => JSON.stringify(level.path))).size === 12 && new Set(ctx.__api.LEVELS.map(level => level.theme)).size === 12});
 const coralBay = ctx.__api.LEVELS[1];
 const coralBaySpotClearance = coralBay.spots.every(spot => coralBay.path.slice(1).every((end, index) => {
@@ -1096,7 +1096,7 @@ ctx.__api.enemies = [];
 ctx.__api.waveReward = 50;
 ctx.__api.update(0);
 report.checks.push({name:'round_two_opens_with_notice', ok: ctx.__api.currentLevel === 1 && ctx.__api.currentRun === 2 && ctx.__api.mode === 'ready' && els.roundOverlay.hidden === false && !els.roundOverlay.classList.contains('campaign-complete') && els.roundTitle.textContent === 'Round #2 Opened!' && els.levelTitle.textContent.includes('ROUND #2')});
-report.checks.push({name:'round_two_difficulty_and_coins_reset', ok: ctx.__api.coins === 80 && ctx.__api.getScaledEnemyType('standard', 1, 2, 1).hp > 57.75 && ctx.__api.getScaledEnemyType('standard', 1, 2, 1).speed > 30.8});
+report.checks.push({name:'round_two_difficulty_and_coins_reset', ok: ctx.__api.coins === 82 && ctx.__api.getScaledEnemyType('standard', 1, 2, 1).hp > 57.75 && ctx.__api.getScaledEnemyType('standard', 1, 2, 1).speed > 30.8});
 ctx.__api.currentRun = ctx.__api.MAX_RUN;
 ctx.__api.currentLevel = ctx.__api.MAX_LEVEL;
 ctx.__api.reset();
@@ -1749,11 +1749,11 @@ ctx.window.dispatchEvent(promptEvent);
 report.checks.push({name:'install_native_event_updates_banner_action', ok: installApi.nativeInstallAvailable && !els.installBanner.hidden && els.installBtn.textContent === 'Install'});
 delete ctx.navigator;
 
-// Version metadata is at v2.14.7 across all app entry points.
-report.checks.push({name:'html_v2147', ok: !!html && html.includes('v2.14.7')});
-report.checks.push({name:'manifest_v2147', ok: !!manifest && manifest.includes('"version":  "2.14.7"')});
-report.checks.push({name:'sw_v2147', ok: !!sw && sw.includes('v2.14.7')});
-report.checks.push({name:'docs_v2147', ok: (!!qg && qg.includes('v2.14.7')) || (!!readme && readme.includes('2.14.7'))});
+// Version metadata is at v2.14.8 across all app entry points.
+report.checks.push({name:'html_v2148', ok: !!html && html.includes('v2.14.8')});
+report.checks.push({name:'manifest_v2148', ok: !!manifest && manifest.includes('"version":  "2.14.8"')});
+report.checks.push({name:'sw_v2148', ok: !!sw && sw.includes('v2.14.8')});
+report.checks.push({name:'docs_v2148', ok: (!!qg && qg.includes('v2.14.8')) || (!!readme && readme.includes('2.14.8'))});
 
 // ---- Background and unit asset regression tests ----
 // The generator produces one themed background PNG per level

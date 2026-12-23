@@ -1,5 +1,12 @@
 # myTowerDef Changelog
 
+## Version 2.14.8
+
+### Late-round balance
+
+- Each round above 1 adds 2 starting coins, so late rounds can be won.
+- Added `balance_check.js`, which plays levels and challenges to look for a winning build order.
+
 ## Version 2.14.7
 
 ### Challenge bar

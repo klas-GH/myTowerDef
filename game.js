@@ -14,6 +14,7 @@ const CONFIG = {
   enemyHpMultiplier: 1.65,
   sellWavePenalty: 0.5,
   bossLifeCost: 3,
+  roundCoinBonus: 2,
   maxParticles: 120,
   maxShots: 200,
   towerSpriteW: 48,
@@ -816,7 +817,7 @@ function updateLevelHeading() {
   const heading = $("levelTitle");
   if (!heading) return;
   const number = String(currentLevel).padStart(2, "0");
-  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.7";
+  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.8";
 }
 
 // ---- v2.0.0 Persistence ----
@@ -1313,7 +1314,7 @@ function reset() {
     // Starting coins scale with level: 80 base + 3% per level above 1,
     // rounded down. Level 10+ gets a noticeable bump for broader tower choices.
     const levelBonus = Math.floor(80 * 0.03 * (currentLevel - 1));
-    coins = 80 + levelBonus;
+    coins = 80 + levelBonus + CONFIG.roundCoinBonus * (currentRun - 1);
     lives = 6;
     // A fresh attempt starts its own "coins spent in one level" count.
     statsState.levelCoinsSpent = 0;

@@ -46,6 +46,11 @@ const leak = (boss, lives) => `reset(); mode = 'playing'; waveActive = true; cur
   enemies = [{ x: 0, y: 0, point: path.length, speed: 0, hp: 100, boss: ${boss} }]; update(0.01);`;
 
 const tests = {
+  'later rounds give 2 extra starting coins each'() {
+    const t = load();
+    assert.strictEqual(t.run('currentLevel = 1; currentRun = 1; reset(); coins'), 80);
+    assert.strictEqual(t.run('currentRun = 50; reset(); coins'), 178);
+  },
   'the wave panel is rewritten only when something changes'() {
     const t = load();
     t.run('reset(); startWave(); update(0.01)');
