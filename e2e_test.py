@@ -1,11 +1,20 @@
 """Full-flow test in a real browser.
 Setup: pip install playwright && playwright install chromium
-Run:   python e2e_test.py
+Run:   python e2e_test.py [chromium|firefox|webkit]
 """
-import functools, http.server, os, threading
+import functools, http.server, os, sys, threading
 from playwright.sync_api import sync_playwright
 
+BROWSER = sys.argv[1] if len(sys.argv) > 1 else "chromium"
+offline = threading.Event()
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
+    # "Offline" drops every connection, which behaves the same in all browsers.
+    def handle_one_request(self):
+        if offline.is_set():
+            self.close_connection = True
+            return
+        super().handle_one_request()
     def log_message(self, *args): pass
 
 root = os.path.dirname(os.path.abspath(__file__))
@@ -43,7 +52,8 @@ def clear_level(page):
         page.evaluate(FINISH)
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    print("browser:", BROWSER)
+    browser = getattr(p, BROWSER).launch()
     for width, height in [(390, 844), (360, 640), (1366, 768)]:
         print(f"--- {width}x{height}")
         context = browser.new_context(viewport={"width": width, "height": height})
@@ -144,12 +154,13 @@ with sync_playwright() as p:
 
         page.goto(URL); page.evaluate("() => navigator.serviceWorker.ready.then(() => 1)")
         page.wait_for_timeout(800)
-        context.set_offline(True)
+        offline.set()
         try:
             page.reload(); page.wait_for_timeout(600)
             check("game loads offline", page.evaluate("typeof spots !== 'undefined' && spots.length > 0"))
         except Exception:
             check("game loads offline", False)
+        offline.clear()
         context.close()
     print("--- install button")
     offer = """() => { window.prompted = 0; const e = new Event('beforeinstallprompt', { cancelable: true });
