@@ -1,5 +1,13 @@
 # myTowerDef Changelog
 
+## Version 2.14.3
+
+### Challenge mode fixes
+
+- Picking a campaign level now ends the active challenge; the boss objective also checks the level.
+- Try Again restarts the finished challenge, and Back to campaign returns to the saved level.
+- Added Quit challenge, and starting another challenge now switches to it.
+
 ## Version 2.14.2
 
 ### Background music redesign

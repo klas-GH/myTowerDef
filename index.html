@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101827">
-  <title>myTowerDef v2.14.2</title>
+  <title>myTowerDef v2.14.3</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
@@ -14,7 +14,7 @@
     <header class="header">
       <div>
         <h1>myTowerDef</h1>
-        <p id="levelTitle">ROUND #1 · LEVEL 01 · FIRST DEFENSE · v2.14.2</p>
+        <p id="levelTitle">ROUND #1 · LEVEL 01 · FIRST DEFENSE · v2.14.3</p>
       </div>
       <div class="stats">
         <span>💰 <b id="coins">80</b></span>
@@ -35,6 +35,7 @@
     </div>
 
     <div id="challengeHud" class="challenge-hud" hidden></div>
+    <button id="challengeQuit" class="secondary" type="button" hidden>✕ Quit challenge</button>
 
     <canvas id="game" aria-label="Tower defense game" width="300" height="360"></canvas>
 
@@ -157,6 +158,7 @@
         <p id="challengeMessage"></p>
         <p id="challengeRecords" class="challenge-records"></p>
         <button id="challengeContinue" type="button">Try Again</button>
+        <button id="challengeBack" class="secondary" type="button">Back to campaign</button>
       </section>
     </div>
 

@@ -510,7 +510,8 @@ function resetChallengeState() {
 
 function startChallenge(id) {
   const def = getChallenge(id);
-  if (!def || !isChallengeUnlocked(id) || challengeMode) return false;
+  if (!def || !isChallengeUnlocked(id)) return false;
+  if (challengeMode) abandonChallenge();
   saveGame();
   challengeReturnState = { currentLevel, currentRun };
   challengeMode = true;
@@ -554,7 +555,7 @@ function evaluateChallengeObjective() {
     case "min_lives_no_sales":
       return mode === "won" && currentLevel === obj.level && lives >= obj.minLives && s.towersSold === 0;
     case "defeat_boss":
-      return s.bossDefeated === true && (!obj.requireShieldBreak || s.shieldBroken === true);
+      return currentLevel === obj.level && s.bossDefeated === true && (!obj.requireShieldBreak || s.shieldBroken === true);
     case "restricted_towers":
       // Satisfied when the level completes and every placed tower was one of
       // the allowed types. Empty allowed list means no towers may be placed.
@@ -635,6 +636,8 @@ function getChallengeMedalGlyph(medal) {
 // The HUD shows the active challenge name, objective, and current medal
 // progress. The result overlay appears after a challenge attempt finishes.
 function updateChallengeHUD() {
+  const quitBtn = $("challengeQuit");
+  if (quitBtn) quitBtn.hidden = !challengeMode;
   const el = $("challengeHud");
   if (!el) return;
   if (!challengeMode || !activeChallenge) {
@@ -675,11 +678,14 @@ function describeChallengeObjective(obj) {
   }
 }
 
+let lastResultChallengeId = null;
+
 function showChallengeResultOverlay(result) {
   const overlay = $("challengeOverlay");
   if (!overlay) return;
   const def = getChallenge(result.challenge);
   if (!def) return;
+  lastResultChallengeId = result.challenge;
   overlay.classList.remove("campaign-complete");
   $("challengeTitle").textContent = result.completed ? "Challenge Complete!" : "Challenge Failed";
   const glyph = result.completed ? getChallengeMedalGlyph(result.medal) : "❌";
@@ -697,12 +703,24 @@ function showChallengeResultOverlay(result) {
 function closeChallengeResult() {
   const overlay = $("challengeOverlay");
   if (overlay) overlay.hidden = true;
-  if (challengeMode) {
-    // A fresh attempt restarts the same challenge in place.
-    startChallenge(activeChallenge);
-  } else {
-    reset();
-  }
+  const id = lastResultChallengeId;
+  lastResultChallengeId = null;
+  if (!id || !startChallenge(id)) reset();
+}
+
+function dismissChallengeResult() {
+  const overlay = $("challengeOverlay");
+  if (overlay) overlay.hidden = true;
+  lastResultChallengeId = null;
+  reset();
+}
+
+// Leave the active challenge and return to the saved campaign level.
+function quitChallenge() {
+  if (!challengeMode) return false;
+  abandonChallenge();
+  reset();
+  return true;
 }
 
 let particles = []; // transient hit/kill effects, capped per frame
@@ -795,7 +813,7 @@ function updateLevelHeading() {
   const heading = $("levelTitle");
   if (!heading) return;
   const number = String(currentLevel).padStart(2, "0");
-  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.2";
+  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.3";
 }
 
 // ---- v2.0.0 Persistence ----
@@ -949,6 +967,8 @@ function showCampaignMenu() {
     card.title = locked ? "Complete the previous level first" : level.name;
     card.addEventListener("click", () => {
       if (locked) return;
+      // Picking a campaign level leaves any active challenge first.
+      if (challengeMode) abandonChallenge();
       currentLevel = num;
       hideCampaignMenu();
       reset();
@@ -1330,7 +1350,7 @@ function reset() {
   updateUI();
   updateUpgradePanel();
   updateWaveInfo();
-  if (challengeMode) updateChallengeHUD();
+  updateChallengeHUD();
 }
 
 function updateUI() {
@@ -1854,7 +1874,7 @@ function update(dt) {
         showChallengeResultOverlay(result);
       }
       saveGame();
-      if (challengeMode) updateChallengeHUD();
+      updateChallengeHUD();
       return;
     }
 
@@ -2903,6 +2923,10 @@ if (challengeBtn) {
 }
 const challengeCloseBtn = $("challengeClose");
 if (challengeCloseBtn) challengeCloseBtn.addEventListener("click", hideChallengePanel);
+const challengeQuitBtn = $("challengeQuit");
+if (challengeQuitBtn) challengeQuitBtn.addEventListener("click", quitChallenge);
+const challengeBackBtn = $("challengeBack");
+if (challengeBackBtn) challengeBackBtn.addEventListener("click", dismissChallengeResult);
 const challengeContinueBtn = $("challengeContinue");
 if (challengeContinueBtn) {
   challengeContinueBtn.addEventListener("click", () => {

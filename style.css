@@ -1009,3 +1009,6 @@ button:disabled {
 .danger:hover {
   background: #991b1b;
 }
+#challengeQuit[hidden] {
+  display: none;
+}
