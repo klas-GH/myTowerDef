@@ -15,3 +15,13 @@ jobs:
       - run: node gameplay_tests.js
       - run: node sw_tests.js
       - run: node regression.js
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: python e2e_test.py

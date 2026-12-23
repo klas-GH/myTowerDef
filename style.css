@@ -68,9 +68,6 @@ h1 {
 .hint {
   color: #94a3b8;
   font-size: clamp(9px, 2.4vw, 12px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   max-width: 100%;
 }
 
@@ -737,9 +734,17 @@ button:disabled {
 }
 
 /* ---- v2.1.0: Campaign selection menu ---- */
-.campaign-panel {
-  max-height: min(80vh, 600px);
+/* Campaign map and challenges cover the screen, above the game. */
+.campaign-panel,
+.challenge-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
   overflow-y: auto;
+  background: #0b1220;
+  padding: calc(16px + env(safe-area-inset-top, 0px))
+    max(16px, calc(50% - 220px))
+    calc(16px + env(safe-area-inset-bottom, 0px));
 }
 
 .campaign-header {
@@ -1015,4 +1020,40 @@ button:disabled {
 
 .wave-preview[hidden] {
   display: none;
+}
+
+/* Challenge cards: name, goal and stats each on their own line. */
+.challenge-panel .challenge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.challenge-panel .challenge-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+}
+
+.challenge-panel .challenge-card > :first-child {
+  color: #fde68a;
+  font-size: 15px;
+}
+
+.challenge-panel .challenge-card > * + * {
+  font-weight: 400;
+}
+
+.challenge-panel > :first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
 }

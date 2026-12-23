@@ -1,5 +1,13 @@
 # myTowerDef Changelog
 
+## Version 2.14.11
+
+### Panels and browser test
+
+- The campaign map and challenges now open over the game instead of below the page.
+- The bottom hint wraps instead of being cut off.
+- Added `e2e_test.py`, a full-flow browser test that also runs in GitHub Actions.
+
 ## Version 2.14.10
 
 ### Hit effects

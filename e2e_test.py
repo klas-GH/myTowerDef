@@ -1,0 +1,129 @@
+"""Full-flow test in a real browser.
+Setup: pip install playwright && playwright install chromium
+Run:   python e2e_test.py
+"""
+import functools, http.server, os, threading
+from playwright.sync_api import sync_playwright
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args): pass
+
+root = os.path.dirname(os.path.abspath(__file__))
+server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=root))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+URL = f"http://127.0.0.1:{server.server_port}/"
+failures, errors = [], []
+
+def check(name, ok):
+    print("OK  " if ok else "FAIL", name)
+    if not ok: failures.append(name)
+
+# Run a wave to the end without waiting in real time.
+FINISH = """() => { for (let i = 0; i < 40000 && mode === 'playing' && waveActive; i++) update(1/60); updateUI(); }"""
+
+def tap_canvas(page, expr):
+    x, y = page.evaluate(f"() => {{ const p = {expr}, r = canvas.getBoundingClientRect(); return [r.left + p.x * r.width / W, r.top + p.y * r.height / H]; }}")
+    page.mouse.click(x, y)
+
+def shown(page, selector):
+    return page.locator(selector).is_visible()
+
+def click(page, selector):
+    try:
+        page.click(selector, timeout=2000)
+        return True
+    except Exception as error:
+        check(f"can click {selector}: {str(error).splitlines()[0]}", False)
+        return False
+
+def clear_level(page):
+    for _ in range(3):
+        page.evaluate("() => { coins = 9999; for (const s of spots) if (!towers.some(t => distance(t, s) < 1)) { selectedTowerType = 'cannon'; placeTower(s.x, s.y); } towers.forEach(t => { selectedTower = t; upgradeTower(); upgradeTower(); }); selectedTower = null; closeAllPanels && closeAllPanels(); }".replace("closeAllPanels && closeAllPanels();", ""))
+        click(page, "#startBtn")
+        page.evaluate(FINISH)
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    for width, height in [(390, 844), (360, 640), (1366, 768)]:
+        print(f"--- {width}x{height}")
+        context = browser.new_context(viewport={"width": width, "height": height})
+        page = context.new_page()
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("console", lambda m: m.type == "error" and errors.append(m.text))
+        page.goto(URL)
+        page.wait_for_timeout(600)
+        if shown(page, "#installLater"): click(page, "#installLater")
+
+        tap_canvas(page, "spots[0]")
+        check("tapping a pad opens the tower menu", shown(page, "#towerPicker"))
+        click(page, "#towerPicker button[data-type=archer]")
+        check("choosing a tower builds it", page.evaluate("towers.length === 1 && coins === 30"))
+        tap_canvas(page, "towers[0]")
+        check("tapping a tower shows Sell", shown(page, "#sellBtn"))
+        click(page, "#panelClose")
+
+        click(page, "#startBtn")
+        click(page, "#pauseBtn")
+        before = page.evaluate("JSON.stringify(enemies.map(e => e.x))")
+        page.wait_for_timeout(300)
+        check("pause freezes enemies", before == page.evaluate("JSON.stringify(enemies.map(e => e.x))"))
+        click(page, "#pauseBtn")
+        click(page, "#restartBtn")
+
+        for panel, close in [("#campaignBtn", "#campaignClose"), ("#challengeBtn", "#challengeClose"), ("#settingsBtn", "#settingsClose")]:
+            click(page, panel)
+            check(f"{panel} opens", shown(page, close))
+            covers = page.evaluate("""(id) => { const r = canvas.getBoundingClientRect();
+              const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+              return !!top.closest(id); }""", panel.replace("Btn", "Panel") if panel != "#settingsBtn" else ".panel-overlay, [id^=settings], [class*=settings]")
+            check(f"{panel} opens over the game", covers)
+            click(page, close)
+
+        check("bottom hint is not cut off", page.evaluate("(() => { const h = document.querySelector('.hint'); return h.scrollWidth <= h.clientWidth; })()"))
+
+        clear_level(page)
+        check("level 1 can be completed", page.evaluate("mode === 'won'"))
+        page.reload(); page.wait_for_timeout(600)
+        check("progress survives a reload (level 2)", page.evaluate("currentLevel === 2"))
+
+        page.evaluate("() => { startWave(); lives = 0; update(0.01); }")
+        check("defeat shows the game over box", shown(page, "#gameOverRestart"))
+        click(page, "#gameOverRestart")
+        check("restart after defeat is ready", page.evaluate("mode === 'ready' && lives === 6"))
+
+        click(page, "#challengeBtn")
+        click(page, ".challenge-card:not(.locked) button, .challenge-card:not(.locked)")
+        check("a challenge starts from its card", page.evaluate("challengeMode"))
+        check("Quit challenge is visible", shown(page, "#challengeQuit"))
+        click(page, "#challengeQuit")
+        check("quit returns to level 2", page.evaluate("!challengeMode && currentLevel === 2"))
+
+        page.evaluate("() => { currentLevel = MAX_LEVEL; reset(); }")
+        clear_level(page)
+        check("finishing level 12 shows the round notice", shown(page, "#roundContinue"))
+        click(page, "#roundContinue")
+        check("round 2 starts at level 1", page.evaluate("currentRun === 2 && currentLevel === 1"))
+
+        click(page, "#settingsBtn")
+        page.evaluate("document.getElementById('motionToggle').click()")
+        page.reload(); page.wait_for_timeout(600)
+        check("settings survive a reload", page.evaluate("settings.reducedMotion === true"))
+        click(page, "#settingsBtn")
+        click(page, "#resetProgressBtn"); click(page, "#resetConfirmYes")
+        check("reset progress returns to round 1 level 1", page.evaluate("currentRun === 1 && currentLevel === 1"))
+        check("no sideways scrolling", page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+
+        page.goto(URL); page.evaluate("() => navigator.serviceWorker.ready.then(() => 1)")
+        page.wait_for_timeout(800)
+        context.set_offline(True)
+        try:
+            page.reload(); page.wait_for_timeout(600)
+            check("game loads offline", page.evaluate("typeof spots !== 'undefined' && spots.length > 0"))
+        except Exception:
+            check("game loads offline", False)
+        context.close()
+    browser.close()
+server.shutdown()
+check("no page errors " + str(errors[:3] if errors else ""), not errors)
+print(f"{len(failures)} failures")
+raise SystemExit(1 if failures else 0)
