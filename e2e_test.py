@@ -39,10 +39,12 @@ def shown(page, selector):
 
 def click(page, selector):
     try:
-        page.click(selector, timeout=2000)
+        # Generous: CI machines without a graphics card draw slowly, WebKit most.
+        page.click(selector, timeout=15000)
         return True
     except Exception as error:
         check(f"can click {selector}: {str(error).splitlines()[0]}", False)
+        print(str(error)[:2000])  # Playwright's log says what blocked the click.
         return False
 
 def clear_level(page):
