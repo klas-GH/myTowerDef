@@ -29,8 +29,6 @@ def shown(page, selector):
     return page.locator(selector).is_visible()
 
 def click(page, selector):
-    # The install banner can appear at any time and cover the controls.
-    if shown(page, "#installLater"): page.evaluate("document.getElementById('installLater').click()")
     try:
         page.click(selector, timeout=2000)
         return True
@@ -54,7 +52,6 @@ with sync_playwright() as p:
         page.on("console", lambda m: m.type == "error" and errors.append(m.text))
         page.goto(URL)
         page.wait_for_timeout(600)
-        if shown(page, "#installLater"): click(page, "#installLater")
 
         tap_canvas(page, "spots[0]")
         check("tapping a pad opens the tower menu", shown(page, "#towerPicker"))
@@ -114,6 +111,12 @@ with sync_playwright() as p:
         check("defeat shows the game over box", shown(page, "#gameOverRestart"))
         click(page, "#gameOverRestart")
         check("restart after defeat is ready", page.evaluate("mode === 'ready' && lives === 6"))
+        page.evaluate("() => { startWave(); lives = 0; update(0.01); }")
+        page.keyboard.press("r")
+        check("R closes the game over box", not shown(page, "#gameOverRestart"))
+        page.evaluate("() => { startChallenge('last_stand'); startWave(); lives = 0; update(0.01); }")
+        page.keyboard.press("r")
+        check("R closes the challenge result", not shown(page, "#challengeContinue"))
 
         click(page, "#challengeBtn")
         click(page, ".challenge-card:not(.locked) button, .challenge-card:not(.locked)")
@@ -135,6 +138,8 @@ with sync_playwright() as p:
         click(page, "#settingsBtn")
         click(page, "#resetProgressBtn"); click(page, "#resetConfirmYes")
         check("reset progress returns to round 1 level 1", page.evaluate("currentRun === 1 && currentLevel === 1"))
+        page.wait_for_timeout(3500)
+        check("no install popup covers the controls", page.locator("#installBanner").count() == 0)
         check("no sideways scrolling", page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
 
         page.goto(URL); page.evaluate("() => navigator.serviceWorker.ready.then(() => 1)")

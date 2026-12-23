@@ -1,5 +1,12 @@
 # myTowerDef Changelog
 
+## Version 2.14.13
+
+### Install banner removed
+
+- Removed the install popup and header button, so nothing covers the controls. Installing is done from the browser menu.
+- Pressing R on a result popup now closes it.
+
 ## Version 2.14.12
 
 ### Panels pause the game

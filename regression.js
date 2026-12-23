@@ -147,7 +147,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(jsSource + '\n;this.__api = {get WAVE_DEFS(){return WAVE_DEFS;}, get MAX_WAVE(){return MAX_WAVE;}, get LEVELS(){return LEVELS;}, get MAX_LEVEL(){return MAX_LEVEL;}, get MAX_RUN(){return MAX_RUN;}, get currentLevel(){return currentLevel;}, set currentLevel(v){currentLevel=v;}, get currentRun(){return currentRun;}, set currentRun(v){currentRun=v;}, get currentLevelData(){return currentLevelData;}, get path(){return path;}, get spots(){return spots;}, get currentWave(){return currentWave;}, set currentWave(v){currentWave=v;}, get mode(){return mode;}, set mode(v){mode=v;}, get waveActive(){return waveActive;}, set waveActive(v){waveActive=v;}, get buildMenuOpen(){return buildMenuOpen;}, get coins(){return coins;}, set coins(v){coins=v;}, get lives(){return lives;}, set lives(v){lives=v;}, get enemiesToSpawn(){return enemiesToSpawn;}, set enemiesToSpawn(v){enemiesToSpawn=v;}, get enemyHp(){return enemyHp;}, get enemySpeed(){return enemySpeed;}, get waveReward(){return waveReward;}, set waveReward(v){waveReward=v;}, get enemies(){return enemies;}, set enemies(v){enemies=v;}, get spawned(){return spawned;}, set spawned(v){spawned=v;}, get spawnQueue(){return spawnQueue;}, get towers(){return towers;}, set towers(v){towers=v;}, get selectedTower(){return selectedTower;}, set selectedTower(v){selectedTower=v;}, get selectedTowerType(){return selectedTowerType;}, set selectedTowerType(v){selectedTowerType=v;}, get TOWER_TYPES(){return TOWER_TYPES;}, get ENEMY_TYPES(){return ENEMY_TYPES;}, getTowerType, getEnemyType, getLevelWaveDef, getScaledEnemyType, advanceLevel, openNextRun, handleStartButton, addEnemy, placeTower, sellTower, upgradeTower, selectTowerType, pickTarget, getTargetingMode, selectTargetingMode, TARGET_MODES, getNextWaveDef, updateWaveInfo, updateWavePreview, startWave, reset, updateUI, updateUpgradePanel, update, showPanel, hidePanel, showBuildMenu, closeBuildMenu, get panelOpen(){return panelOpen;}, get CHALLENGE_DEFS(){return CHALLENGE_DEFS;}, get challengeMode(){return challengeMode;}, set challengeMode(v){challengeMode=v;}, get activeChallenge(){return activeChallenge;}, set activeChallenge(v){activeChallenge=v;}, get challengeState(){return challengeState;}, set challengeState(v){challengeState=v;}, get challengeRecords(){return challengeRecords;}, set challengeRecords(v){challengeRecords=v;}, isChallengeUnlocked, getChallenge, getChallengeRecord, startChallenge, endChallenge, evaluateChallengeObjective, finalizeChallengeResult, abandonChallenge, getChallengeMedalLabel, getChallengeMedalGlyph, describeChallengeObjective, loadBg, loadUnit}', ctx);
-vm.runInContext('Object.defineProperties(this.__api, { settings:{get(){return settings;}}, statsState:{get(){return statsState;}}, campaignState:{get(){return campaignState;}}, achievements:{get(){return achievements;},set(v){achievements=v;}}, shots:{get(){return shots;},set(v){shots=v;}}, particles:{get(){return particles;},set(v){particles=v;}}, paused:{get(){return paused;}}, installBannerDismissed:{get(){return installBannerDismissed;},set(v){installBannerDismissed=v;}}, installConfirmed:{get(){return installConfirmed;},set(v){installConfirmed=v;}}, nativeInstallAvailable:{get(){return nativeInstallAvailable;},set(v){nativeInstallAvailable=v;}} }); Object.assign(this.__api, {saveGame, loadSave, restoreSavedGame, resetSave, recordCoinSpend, applyMotionSetting, buildBossDef, checkAchievements, showSettings, hideSettings, togglePause, showBossNotice, draw, unlockSound, startBackgroundMusic, stopBackgroundMusic, showChallengePanel, hideChallengePanel, showChallengeResultOverlay, closeChallengeResult, updateChallengeHUD, showInstallBanner, showManualInstallBanner, hideInstallBanner, dismissInstallBanner, isStandalone, hasInstalledApp, markInstallConfirmed, restoreInstallBannerState})', ctx);
+vm.runInContext('Object.defineProperties(this.__api, { settings:{get(){return settings;}}, statsState:{get(){return statsState;}}, campaignState:{get(){return campaignState;}}, achievements:{get(){return achievements;},set(v){achievements=v;}}, shots:{get(){return shots;},set(v){shots=v;}}, particles:{get(){return particles;},set(v){particles=v;}}, paused:{get(){return paused;}}, }); Object.assign(this.__api, {saveGame, loadSave, restoreSavedGame, resetSave, recordCoinSpend, applyMotionSetting, buildBossDef, checkAchievements, showSettings, hideSettings, togglePause, showBossNotice, draw, unlockSound, startBackgroundMusic, stopBackgroundMusic, showChallengePanel, hideChallengePanel, showChallengeResultOverlay, closeChallengeResult, updateChallengeHUD, })', ctx);
 
 let failures = 0;
 function assert(name, cond){
@@ -168,7 +168,7 @@ assertEq('init_enemiesToSpawn', ctx.__api.enemiesToSpawn, 8);
 assertEq('init_enemyHp', ctx.__api.enemyHp, 57.75);
 assertEq('init_enemySpeed', ctx.__api.enemySpeed, 30.8);
 assertEq('init_waveReward', ctx.__api.waveReward, 30);
-assert('live_heading_uses_v21412', els.levelTitle.textContent.includes('v2.14.12'));
+assert('live_heading_uses_v21413', els.levelTitle.textContent.includes('v2.14.13'));
 
 // Wave definitions used by spawning must match the previewed values.
 assertEq('wave1_hp', ctx.__api.WAVE_DEFS[0].enemyHp, 35);
@@ -1048,12 +1048,12 @@ report.checks.push({name:'victory_defeat_reject_targeting', ok: true});
 report.checks.push({name:'wave_preview_unchanged', ok: true});
 
 report.checks.push({name:'lives_baseline_v192', ok: ctx.__api.lives === 6});
-report.checks.push({name:'html_v21412_round_modal', ok: !!html && html.includes('v2.14.12') && html.includes('id="levelTitle"') && html.includes('id="roundOverlay"') && html.includes('id="gameOverOverlay"') && html.includes('id="coins">80')});
+report.checks.push({name:'html_v21413_round_modal', ok: !!html && html.includes('v2.14.13') && html.includes('id="levelTitle"') && html.includes('id="roundOverlay"') && html.includes('id="gameOverOverlay"') && html.includes('id="coins">80')});
 report.checks.push({name:'all_result_overlays_are_centered_fixed_layers', ok: !!css && css.includes('.round-overlay {') && css.includes('position: fixed;') && css.includes('.round-overlay[hidden]') && html.includes('id="gameOverOverlay" class="round-overlay"') && html.includes('id="challengeOverlay" class="round-overlay"')});
 report.checks.push({name:'tower_picker_shows_updated_prices_and_magic_feature', ok: !!html && html.includes('<span class="tcost">60 coins</span>') && html.includes('<span class="tfeature">Splash damage</span>')});
-report.checks.push({name:'manifest_v21412', ok: !!manifest && manifest.includes('"version":  "2.14.12"')});
-report.checks.push({name:'sw_v21412', ok: !!sw && sw.includes('v2.14.12')});
-report.checks.push({name:'docs_v21412', ok: (!!qg && qg.includes('v2.14.12')) || (!!readme && readme.includes('2.14.12'))});
+report.checks.push({name:'manifest_v21413', ok: !!manifest && manifest.includes('"version":  "2.14.13"')});
+report.checks.push({name:'sw_v21413', ok: !!sw && sw.includes('v2.14.13')});
+report.checks.push({name:'docs_v21413', ok: (!!qg && qg.includes('v2.14.13')) || (!!readme && readme.includes('2.14.13'))});
 report.checks.push({name:'twelve_unique_level_maps', ok: ctx.__api.LEVELS.length === 12 && new Set(ctx.__api.LEVELS.map(level => JSON.stringify(level.path))).size === 12 && new Set(ctx.__api.LEVELS.map(level => level.theme)).size === 12});
 const coralBay = ctx.__api.LEVELS[1];
 const coralBaySpotClearance = coralBay.spots.every(spot => coralBay.path.slice(1).every((end, index) => {
@@ -1622,138 +1622,14 @@ report.checks.push({name:'controls_row_is_single_row', ok: controlsMatch.length 
 const threeCol = 'grid-template-columns: repeat(3, 1fr)';
 report.checks.push({name:'controls_use_three_columns', ok: !!css && css.includes(threeCol) && css.includes('.controls')});
 
-// ---- v2.3.2: PWA install banner regression tests ----
-// The install banner appears when the browser fires beforeinstallprompt,
-// dismisses on "not now" or install, and never appears in standalone mode.
-const installApi = ctx.__api;
+// The app has no install prompt of its own; the browser menu handles installing.
+report.checks.push({name:'no_custom_install_ui', ok: !/install(Banner|HeaderBtn|Btn|Later)/.test(html + fs.readFileSync('game.js', 'utf8') + css)});
 
-// Helper: reset the install banner state so each test starts clean.
-function resetInstallState() {
-  storageData.delete('myTowerDef.installBannerDismissed');
-  storageData.delete('myTowerDef.installConfirmed');
-  installApi.installBannerDismissed = false;
-  installApi.installConfirmed = false;
-  installApi.nativeInstallAvailable = false;
-  ctx.window.matchMedia = undefined;
-  installApi.restoreInstallBannerState();
-}
-
-// Banner elements exist in the DOM. The game creates installBanner, installBtn,
-// and installLater via $() at load time. The banner's inner content is
-// defined in index.html; in the test harness the mock element exists and is
-// toggled by showInstallBanner/hideInstallBanner.
-resetInstallState();
-installApi.showInstallBanner();
-report.checks.push({name:'install_banner_elements_exist', ok: !!els.installBanner && !!els.installBtn && !!els.installLater});
-
-// isStandalone() returns false in the test harness (no matchMedia, no navigator.standalone).
-resetInstallState();
-report.checks.push({name:'install_isStandalone_false_in_harness', ok: installApi.isStandalone() === false});
-
-// showInstallBanner reveals the banner; hideInstallBanner hides it.
-resetInstallState();
-installApi.showInstallBanner();
-report.checks.push({name:'install_show_banner_reveals', ok: !!els.installBanner && !els.installBanner.hidden});
-installApi.hideInstallBanner();
-report.checks.push({name:'install_hide_banner_hides', ok: !!els.installBanner && els.installBanner.hidden});
-
-// dismissInstallBanner hides the banner for the current page.
-resetInstallState();
-installApi.showInstallBanner();
-installApi.dismissInstallBanner();
-report.checks.push({name:'install_dismiss_sets_flag', ok: installApi.installBannerDismissed === true});
-report.checks.push({name:'install_dismiss_does_not_persist_to_storage', ok: !storageData.has('myTowerDef.installBannerDismissed')});
-report.checks.push({name:'install_dismiss_hides_banner', ok: !!els.installBanner && els.installBanner.hidden});
-
-// Dismissal lasts only for the current page; a new page load can show the banner again.
-resetInstallState();
-installApi.dismissInstallBanner();
-report.checks.push({name:'install_dismiss_does_not_persist', ok: !storageData.has('myTowerDef.installBannerDismissed')});
-installApi.restoreInstallBannerState();
-report.checks.push({name:'install_reload_clears_dismissal', ok: installApi.installBannerDismissed === false});
-ctx.navigator = {userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1'};
-ctx.window.dispatchEvent(new Event('load'));
-const installReloadTimer = nextTimerId - 1;
-scheduledTimers.get(installReloadTimer)();
-report.checks.push({name:'install_banner_reappears_after_reload', ok: !els.installBanner.hidden && els.installMessage.textContent.includes('Share')});
-
-// Native-install browsers keep their own install UI as the only install prompt.
-resetInstallState();
-let nativeInstallPromptPrevented = false;
-const promptEvent = {
-  type: 'beforeinstallprompt',
-  preventDefault: () => { nativeInstallPromptPrevented = true; },
-  prompt: () => {}
-};
-ctx.window.dispatchEvent(promptEvent);
-const timerCountBeforeNativeLoad = nextTimerId;
-ctx.window.dispatchEvent(new Event('load'));
-report.checks.push({name:'install_native_prompt_is_deferred', ok: nativeInstallPromptPrevented && installApi.nativeInstallAvailable});
-report.checks.push({name:'install_native_browser_hides_custom_header', ok: installApi.nativeInstallAvailable && els.installHeaderBtn.hidden});
-const nativeInstallTimer = nextTimerId - 1;
-scheduledTimers.get(nativeInstallTimer)();
-report.checks.push({name:'install_native_banner_uses_native_prompt', ok: nextTimerId > timerCountBeforeNativeLoad && !els.installBanner.hidden && els.installBtn.textContent === 'Install'});
-
-// An accepted browser prompt marks the app as installed without an app-owned prompt.
-resetInstallState();
-ctx.window.dispatchEvent({
-  type: 'beforeinstallprompt',
-  preventDefault: () => {},
-  userChoice: {then: resolve => resolve({outcome: 'accepted'})}
-});
-report.checks.push({name:'install_native_prompt_does_not_claim_install_before_acceptance', ok: installApi.nativeInstallAvailable && !installApi.installConfirmed && !storageData.has('myTowerDef.installConfirmed')});
-
-// appinstalled persists the confirmed installation and suppresses later offers.
-resetInstallState();
-ctx.window.dispatchEvent(new Event('appinstalled'));
-report.checks.push({name:'install_appinstalled_dismisses_banner', ok: installApi.installBannerDismissed === true});
-report.checks.push({name:'install_appinstalled_persists_confirmation', ok: installApi.installConfirmed === true && storageData.get('myTowerDef.installConfirmed') === '1'});
-installApi.installConfirmed = false;
-installApi.restoreInstallBannerState();
-installApi.showInstallBanner();
-report.checks.push({name:'install_confirmed_state_survives_reload', ok: installApi.installConfirmed === true && !!els.installBanner && els.installBanner.hidden && els.installHeaderBtn.hidden});
-let lateInstallPromptPrevented = false;
-ctx.window.dispatchEvent({
-  type: 'beforeinstallprompt',
-  preventDefault: () => { lateInstallPromptPrevented = true; },
-  prompt: () => {},
-  userChoice: Promise.resolve({ outcome: 'accepted' })
-});
-report.checks.push({name:'install_confirmed_app_ignores_later_prompt', ok: lateInstallPromptPrevented && installApi.nativeInstallAvailable === false});
-
-// The banner is hidden when isStandalone() is true (simulated via matchMedia).
-resetInstallState();
-ctx.window.matchMedia = (query) => ({ matches: query === '(display-mode: standalone)', addEventListener: () => {}, removeEventListener: () => {} });
-report.checks.push({name:'install_isStandalone_true_when_matchMedia_matches', ok: installApi.isStandalone() === true});
-installApi.showInstallBanner();
-report.checks.push({name:'install_banner_hidden_in_standalone_mode', ok: !!els.installBanner && els.installBanner.hidden});
-delete ctx.window.matchMedia;
-report.checks.push({name:'install_isStandalone_false_without_matchMedia', ok: installApi.isStandalone() === false});
-
-// Browsers without beforeinstallprompt receive platform-specific instructions.
-resetInstallState();
-ctx.navigator = {userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile Safari/604.1'};
-installApi.showManualInstallBanner();
-report.checks.push({name:'install_manual_instructions_for_ios', ok: !els.installBanner.hidden && els.installMessage.textContent.includes('Safari') && els.installMessage.textContent.includes('Share') && els.installBtn.textContent === 'Got it'});
-
-resetInstallState();
-ctx.navigator = {userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36'};
-installApi.showManualInstallBanner();
-report.checks.push({name:'install_manual_instructions_for_android', ok: !els.installBanner.hidden && els.installMessage.textContent.includes('Install app or Add to Home screen') && els.installBtn.textContent === 'Got it'});
-
-// The native browser flow is not replaced by a second app-owned install prompt.
-resetInstallState();
-ctx.navigator = {userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604.1'};
-installApi.showManualInstallBanner();
-ctx.window.dispatchEvent(promptEvent);
-report.checks.push({name:'install_native_event_updates_banner_action', ok: installApi.nativeInstallAvailable && !els.installBanner.hidden && els.installBtn.textContent === 'Install'});
-delete ctx.navigator;
-
-// Version metadata is at v2.14.12 across all app entry points.
-report.checks.push({name:'html_v21412', ok: !!html && html.includes('v2.14.12')});
-report.checks.push({name:'manifest_v21412', ok: !!manifest && manifest.includes('"version":  "2.14.12"')});
-report.checks.push({name:'sw_v21412', ok: !!sw && sw.includes('v2.14.12')});
-report.checks.push({name:'docs_v21412', ok: (!!qg && qg.includes('v2.14.12')) || (!!readme && readme.includes('2.14.12'))});
+// Version metadata is at v2.14.13 across all app entry points.
+report.checks.push({name:'html_v21413', ok: !!html && html.includes('v2.14.13')});
+report.checks.push({name:'manifest_v21413', ok: !!manifest && manifest.includes('"version":  "2.14.13"')});
+report.checks.push({name:'sw_v21413', ok: !!sw && sw.includes('v2.14.13')});
+report.checks.push({name:'docs_v21413', ok: (!!qg && qg.includes('v2.14.13')) || (!!readme && readme.includes('2.14.13'))});
 
 // ---- Background and unit asset regression tests ----
 // The generator produces one themed background PNG per level

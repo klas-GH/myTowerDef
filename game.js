@@ -830,7 +830,7 @@ function updateLevelHeading() {
   const heading = $("levelTitle");
   if (!heading) return;
   const number = String(currentLevel).padStart(2, "0");
-  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.12";
+  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.13";
 }
 
 // ---- v2.0.0 Persistence ----
@@ -2858,6 +2858,11 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
       return;
     }
     if (event.key === "r" || event.key === "R") {
+      // Restarting also closes a result popup, so it cannot stay over a new game.
+      const result = $("challengeOverlay");
+      if (result && result.hidden === false) { dismissChallengeResult(); return; }
+      const over = $("gameOverOverlay");
+      if (over) over.hidden = true;
       reset();
       return;
     }
@@ -3031,197 +3036,5 @@ const challengeContinueBtn = $("challengeContinue");
 if (challengeContinueBtn) {
   challengeContinueBtn.addEventListener("click", () => {
     closeChallengeResult();
-  });
-}
-
-// ---- v2.3.11: Install banner ----
-// Shows an install banner after a short delay when the app is not installed.
-// "Not now" dismisses it for this page view only; a full reload shows it again
-// if the app is still not installed. A successful install is persisted so the
-// banner never returns after the app is on the home screen / desktop.
-let installBannerDismissed = false;
-let installConfirmed = false;
-let nativeInstallAvailable = false;
-let deferredInstallPrompt = null;
-const INSTALL_CONFIRMED_KEY = "myTowerDef.installConfirmed";
-const INSTALL_BANNER_DELAY_MS = 3000;
-
-// Compatibility helpers for the deterministic regression harness and the
-// install banner lifecycle. These aliases keep the app API stable even when
-// the banner is not yet shown or a later code path references the manual form.
-function showManualInstallBanner() {
-  applyInstallBannerCopy();
-  showInstallBanner();
-}
-
-function restoreInstallBannerState() {
-  restoreInstallState();
-  updateInstallHeaderBtn();
-  hideInstallBanner();
-}
-
-function isStandalone() {
-  if (typeof window === "undefined") return false;
-  if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
-  try {
-    if (typeof navigator !== "undefined" && navigator && navigator.standalone === true) return true;
-  } catch (e) {}
-  return false;
-}
-
-function hasInstalledApp() {
-  return installConfirmed || isStandalone();
-}
-
-function showInstallBanner() {
-  const banner = $("installBanner");
-  if (!banner) return;
-  if (hasInstalledApp()) { banner.hidden = true; return; }
-  if (installBannerDismissed) { banner.hidden = true; return; }
-  banner.hidden = false;
-}
-
-function hideInstallBanner() {
-  const banner = $("installBanner");
-  if (banner) banner.hidden = true;
-}
-
-function dismissInstallBanner() {
-  // Session-only: a page reload will show the banner again if still not installed.
-  installBannerDismissed = true;
-  hideInstallBanner();
-  updateInstallHeaderBtn();
-}
-
-function markInstallConfirmed() {
-  installConfirmed = true;
-  installBannerDismissed = true;
-  deferredInstallPrompt = null;
-  hideInstallBanner();
-  try {
-    if (window && window.localStorage) window.localStorage.setItem(INSTALL_CONFIRMED_KEY, "1");
-  } catch (error) {
-    console.warn("Could not save the confirmed app installation state.", error);
-  }
-  updateInstallHeaderBtn();
-}
-
-function restoreInstallState() {
-  installBannerDismissed = false;
-  nativeInstallAvailable = false;
-  deferredInstallPrompt = null;
-  try {
-    installConfirmed = !!(window && window.localStorage &&
-      window.localStorage.getItem(INSTALL_CONFIRMED_KEY) === "1");
-  } catch (error) {
-    installConfirmed = false;
-    console.warn("Could not restore the confirmed app installation state.", error);
-  }
-}
-
-function updateInstallHeaderBtn() {
-  const headerBtn = $("installHeaderBtn");
-  if (!headerBtn) return;
-  // Compact header control only after the banner was dismissed this session.
-  headerBtn.hidden = hasInstalledApp() || !installBannerDismissed;
-}
-
-function applyInstallBannerCopy() {
-  const message = $("installMessage");
-  const button = $("installBtn");
-  const userAgent = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
-  const isAppleMobile = /iPhone|iPad|iPod/i.test(userAgent) ||
-    (/Macintosh/i.test(userAgent) && typeof navigator !== "undefined" && navigator.maxTouchPoints > 1);
-
-  if (nativeInstallAvailable && deferredInstallPrompt) {
-    if (message) message.textContent = "Add this game to your home screen for offline play and full-screen access.";
-    if (button) button.textContent = "Install";
-    return;
-  }
-
-  if (message) {
-    if (isAppleMobile) {
-      message.textContent = "To install: open in Safari, tap Share, then Add to Home Screen.";
-    } else if (/Android/i.test(userAgent)) {
-      message.textContent = "To install: open your browser menu (⋮), then choose Install app or Add to Home screen.";
-    } else {
-      message.textContent = "To install: use your browser menu or address bar and choose Install app or Add to Home screen.";
-    }
-  }
-  if (button) button.textContent = "Got it";
-}
-
-async function tryInstallPWA() {
-  if (hasInstalledApp()) {
-    hideInstallBanner();
-    updateInstallHeaderBtn();
-    return;
-  }
-  if (deferredInstallPrompt) {
-    try {
-      deferredInstallPrompt.prompt();
-      const choice = await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      if (choice && choice.outcome === "accepted") {
-        markInstallConfirmed();
-      } else {
-        // User closed the native prompt; keep banner/header available this session.
-        updateInstallHeaderBtn();
-      }
-      return;
-    } catch (error) {
-      console.error("Native install prompt failed.", error);
-      deferredInstallPrompt = null;
-    }
-  }
-  // No native prompt — show instructions from the header, or dismiss them
-  // when the user confirms the visible manual-install banner.
-  applyInstallBannerCopy();
-  const banner = $("installBanner");
-  if (banner && !banner.hidden) dismissInstallBanner();
-  else showInstallBanner();
-}
-
-function scheduleInstallBanner() {
-  if (hasInstalledApp() || installBannerDismissed) return;
-  setTimeout(() => {
-    if (hasInstalledApp() || installBannerDismissed) return;
-    applyInstallBannerCopy();
-    showInstallBanner();
-    updateInstallHeaderBtn();
-  }, INSTALL_BANNER_DELAY_MS);
-}
-
-const installBtn = $("installBtn");
-if (installBtn) installBtn.addEventListener("click", tryInstallPWA);
-const installLaterBtn = $("installLater");
-if (installLaterBtn) installLaterBtn.addEventListener("click", dismissInstallBanner);
-
-const installHeaderBtn = $("installHeaderBtn");
-if (installHeaderBtn) installHeaderBtn.addEventListener("click", tryInstallPWA);
-
-if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
-  restoreInstallState();
-  updateInstallHeaderBtn();
-
-  window.addEventListener("beforeinstallprompt", event => {
-    if (hasInstalledApp()) {
-      event.preventDefault();
-      return;
-    }
-    event.preventDefault();
-    deferredInstallPrompt = event;
-    nativeInstallAvailable = true;
-    applyInstallBannerCopy();
-    updateInstallHeaderBtn();
-  });
-
-  window.addEventListener("appinstalled", () => {
-    markInstallConfirmed();
-  });
-
-  window.addEventListener("load", () => {
-    updateInstallHeaderBtn();
-    scheduleInstallBanner();
   });
 }
