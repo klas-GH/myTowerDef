@@ -733,6 +733,14 @@ function quitChallenge() {
 }
 
 let particles = []; // transient hit/kill effects, capped per frame
+let effects = []; // splash rings and floating coin rewards
+const MAX_EFFECTS = 40;
+
+function addEffect(effect) {
+  if (settings.reducedMotion) return;
+  effects.push({ ...effect, maxLife: effect.life });
+  if (effects.length > MAX_EFFECTS) effects.shift();
+}
 
 // ---- v2.1.0: Performance caps and particle budget ----
 const MAX_PARTICLES = CONFIG.maxParticles;
@@ -822,7 +830,7 @@ function updateLevelHeading() {
   const heading = $("levelTitle");
   if (!heading) return;
   const number = String(currentLevel).padStart(2, "0");
-  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.9";
+  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.10";
 }
 
 // ---- v2.0.0 Persistence ----
@@ -1328,6 +1336,7 @@ function reset() {
   enemies = [];
   shots = [];
   particles = [];
+  effects = [];
   spawned = 0;
   spawnTimer = 0;
   spawnQueue = [];
@@ -1712,11 +1721,13 @@ function damageEnemy(target, amount, hitColor) {
   }
 
   target.hp -= damage;
+  target.flash = 0.1;
   spawnParticles(target.x, target.y, target.boss ? "#fde68a" : hitColor, target.boss ? 6 : 3);
   if (target.hp > 0) return;
 
   target.dead = true;
   coins += target.reward;
+  addEffect({ kind: "coin", x: target.x, y: target.y - 10, text: "+" + target.reward, life: 0.8 });
   if (!challengeMode) {
     statsState.enemiesDefeated++;
     if (target.boss) {
@@ -1739,7 +1750,10 @@ function damageEnemy(target, amount, hitColor) {
 }
 
 function update(dt) {
-  if (mode !== "playing") return;
+  if (mode !== "playing") {
+    updateParticles(dt); // let the final hit effects fade out
+    return;
+  }
   if (paused) {
     // While paused, only the visual particle effects decay so the player
     // can still see feedback from the moment they paused. All gameplay
@@ -1851,6 +1865,7 @@ function update(dt) {
           enemy !== target && !enemy.dead && !enemy.reachedBase &&
           distance(target, enemy) <= shot.splashRadius
         );
+        addEffect({ kind: "ring", x: target.x, y: target.y, radius: shot.splashRadius, life: 0.25 });
         damageEnemy(target, shot.damage, "#c084fc");
         for (const enemy of splashTargets) {
           damageEnemy(enemy, Math.max(1, Math.round(shot.damage * shot.splashDamage)), "#c084fc");
@@ -2030,6 +2045,9 @@ function spawnParticles(x, y, color, count) {
 }
 
 function updateParticles(dt) {
+  for (const enemy of enemies) if (enemy.flash > 0) enemy.flash -= dt;
+  for (const e of effects) e.life -= dt;
+  effects = effects.filter(e => e.life > 0);
   for (const p of particles) {
     p.x += p.vx * dt;
     p.y += p.vy * dt;
@@ -2043,6 +2061,22 @@ function updateParticles(dt) {
 
 function drawParticles() {
   if (settings.reducedMotion) return;
+  for (const e of effects) {
+    const left = Math.max(0, e.life / e.maxLife);
+    ctx.globalAlpha = left;
+    if (e.kind === "ring") {
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.radius * (1 - left * 0.6), 0, Math.PI * 2);
+      ctx.strokeStyle = "#d8b4fe";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(e.text, e.x, e.y - (1 - left) * 18);
+    }
+  }
   for (const p of particles) {
     const alpha = Math.max(0, p.life / p.maxLife);
     ctx.globalAlpha = alpha;
@@ -2351,6 +2385,14 @@ for (const tower of towers) {
   // Enemies and health bars
   for (const enemy of enemies) {
     drawEnemyIcon(enemy);
+    if (enemy.flash > 0 && !settings.reducedMotion) {
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.arc(enemy.x, enemy.y, enemy.boss ? 16 : 10, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
 
     const healthBarWidth = enemy.boss ? 26 : 20;
     const healthBarY = enemy.boss ? enemy.y - 21 : enemy.y - 15;
@@ -2622,6 +2664,7 @@ function updateWavePreview() {
 
   const w = getNextWaveDef();
   const nextW = (currentWave === 0) ? 1 : currentWave + 1;
+  previewEl.hidden = !w;
 
   if (!w) {
     lastPreviewWave = -1;
@@ -2694,7 +2737,7 @@ canvas.addEventListener("pointerdown", event => {
     return;
   }
 
-  // Tapping an empty green spot opens the tower chooser for that location.
+  // Tapping an empty + pad opens the tower chooser for that location.
   const buildSpot = spots.find(s => distance(s, { x, y }) < 20);
   if (buildSpot) {
     selectedTower = null;

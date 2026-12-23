@@ -1012,3 +1012,7 @@ button:disabled {
 #challengeQuit[hidden] {
   display: none;
 }
+
+.wave-preview[hidden] {
+  display: none;
+}

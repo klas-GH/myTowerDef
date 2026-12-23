@@ -46,6 +46,19 @@ const leak = (boss, lives) => `reset(); mode = 'playing'; waveActive = true; cur
   enemies = [{ x: 0, y: 0, point: path.length, speed: 0, hp: 100, boss: ${boss} }]; update(0.01);`;
 
 const tests = {
+  'hits flash, kills float a reward, and effects fade'() {
+    const t = load();
+    t.run(`reset(); startWave(); update(0.01); damageEnemy(enemies[0], 9999, '#fff');`);
+    assert.strictEqual(t.run('effects[0].kind'), 'coin');
+    assert.ok(t.run('enemies[0].flash') > 0);
+    t.run(`mode = 'won'; for (let i = 0; i < 30; i++) update(0.05);`);
+    assert.strictEqual(t.run('effects.length'), 0);
+  },
+  'reduced motion adds no effects'() {
+    const t = load();
+    t.run(`settings.reducedMotion = true; addEffect({ kind: 'ring', life: 1 });`);
+    assert.strictEqual(t.run('effects.length'), 0);
+  },
   'later rounds give 2 extra starting coins each'() {
     const t = load();
     assert.strictEqual(t.run('currentLevel = 1; currentRun = 1; reset(); coins'), 80);

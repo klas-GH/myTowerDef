@@ -1,5 +1,12 @@
 # myTowerDef Changelog
 
+## Version 2.14.10
+
+### Hit effects
+
+- Enemies flash when hit, Magic shows a splash ring, and kills float their coin reward.
+- The empty "Next wave" box is hidden during the last wave.
+
 ## Version 2.14.9
 
 ### Graphics
