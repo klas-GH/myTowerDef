@@ -1,5 +1,12 @@
 # myTowerDef Changelog
 
+## Version 2.14.12
+
+### Panels pause the game
+
+- The wave waits while Campaign, Challenges or Settings is open; Space cannot start a hidden wave and Escape closes the panel.
+- The wave panel lists only the enemy types that are coming.
+
 ## Version 2.14.11
 
 ### Panels and browser test

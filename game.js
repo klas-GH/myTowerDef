@@ -830,7 +830,7 @@ function updateLevelHeading() {
   const heading = $("levelTitle");
   if (!heading) return;
   const number = String(currentLevel).padStart(2, "0");
-  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.11";
+  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.12";
 }
 
 // ---- v2.0.0 Persistence ----
@@ -1749,12 +1749,21 @@ function damageEnemy(target, amount, hitColor) {
   saveGame();
 }
 
+// The full-screen panel covering the game, as its close function, or null.
+function openScreen() {
+  const visible = id => { const el = $(id); return !!el && el.hidden === false; };
+  if (visible("campaignPanel")) return hideCampaignMenu;
+  if (visible("challengePanel")) return hideChallengePanel;
+  if (visible("panelOverlay") && visible("settingsPanel")) return hideSettings;
+  return null;
+}
+
 function update(dt) {
   if (mode !== "playing") {
     updateParticles(dt); // let the final hit effects fade out
     return;
   }
-  if (paused) {
+  if (paused || openScreen()) {
     // While paused, only the visual particle effects decay so the player
     // can still see feedback from the moment they paused. All gameplay
     // simulation (movement, spawning, combat) is frozen.
@@ -2623,9 +2632,9 @@ function buildWaveTypeHtml(waveNum) {
   if (!wd) return "";
   const counts = Object.create(null);
   for (const entry of wd.composition) counts[entry.type] = entry.count;
-  return Object.keys(ENEMY_TYPES).map(function(type) {
+  return Object.keys(ENEMY_TYPES).filter(type => counts[type]).map(function(type) {
     const t = ENEMY_TYPES[type];
-    return '<span class="preview-line" style="color:' + t.color + '">' + t.glyph + ' ' + t.name + ' ' + (counts[type] || 0) + '</span>';
+    return '<span class="preview-line" style="color:' + t.color + '">' + t.glyph + ' ' + t.name + ' ' + counts[type] + '</span>';
   }).join('');
 }
 
@@ -2822,6 +2831,12 @@ if (typeof document !== "undefined" && typeof document.addEventListener === "fun
     if (!$("roundOverlay").hidden) {
       if (event.key === "Escape") closeRoundNotice();
       else event.preventDefault();
+      return;
+    }
+    // Game keys do nothing while a screen covers the game.
+    const closeScreen = openScreen();
+    if (closeScreen) {
+      if (event.key === "Escape") closeScreen();
       return;
     }
     if (event.key === "Escape" && buildMenuOpen) {

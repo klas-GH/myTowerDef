@@ -29,6 +29,8 @@ def shown(page, selector):
     return page.locator(selector).is_visible()
 
 def click(page, selector):
+    # The install banner can appear at any time and cover the controls.
+    if shown(page, "#installLater"): page.evaluate("document.getElementById('installLater').click()")
     try:
         page.click(selector, timeout=2000)
         return True
@@ -80,6 +82,28 @@ with sync_playwright() as p:
             click(page, close)
 
         check("bottom hint is not cut off", page.evaluate("(() => { const h = document.querySelector('.hint'); return h.scrollWidth <= h.clientWidth; })()"))
+
+        for panel, close in [("#campaignBtn", "#campaignClose"), ("#challengeBtn", "#challengeClose"), ("#settingsBtn", "#settingsClose")]:
+            page.evaluate("reset()")
+            click(page, "#startBtn")
+            click(page, panel)
+            snapshot = "JSON.stringify([spawned, enemies.map(e => e.x + e.y), lives])"
+            before = page.evaluate(snapshot)
+            page.wait_for_timeout(1200)
+            check(f"{panel}: wave waits while the screen is open", before == page.evaluate(snapshot))
+            click(page, close)
+            page.wait_for_timeout(1200)
+            check(f"{panel}: wave resumes after closing", before != page.evaluate(snapshot))
+            page.evaluate("reset()")
+            click(page, panel)
+            page.evaluate("document.activeElement.blur()")
+            page.keyboard.press("Space")
+            check(f"{panel}: Space cannot start a hidden wave", not page.evaluate("waveActive"))
+            page.keyboard.press("Escape")
+            check(f"{panel}: Escape closes it", not shown(page, close))
+            if shown(page, close): click(page, close)
+        page.evaluate("reset()")
+        check("wave panel hides enemy types that are not coming", " 0" not in page.inner_text("#wavePreview").replace("\n", " | "))
 
         clear_level(page)
         check("level 1 can be completed", page.evaluate("mode === 'won'"))
