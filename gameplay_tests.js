@@ -41,7 +41,35 @@ const spendAndRestart = `for (let i = 0; i < 10; i++) {
   reset(); selectedTowerType = 'archer'; placeTower(spots[0].x, spots[0].y);
 }`;
 
+const leak = (boss, lives) => `reset(); mode = 'playing'; waveActive = true; currentWave = 3;
+  spawned = enemiesToSpawn = 1; lives = ${lives};
+  enemies = [{ x: 0, y: 0, point: path.length, speed: 0, hp: 100, boss: ${boss} }]; update(0.01);`;
+
 const tests = {
+  'a boss reaching the base costs 3 lives'() {
+    const t = load();
+    t.run(leak(true, 6));
+    assert.strictEqual(t.run('lives'), 3);
+    assert.strictEqual(t.run('mode'), 'won');
+  },
+  'a normal enemy still costs 1 life'() {
+    const t = load();
+    t.run(leak(false, 6));
+    assert.strictEqual(t.run('lives'), 5);
+  },
+  'a boss with 2 lives left is a defeat, never below 0'() {
+    const t = load();
+    t.run(leak(true, 2));
+    assert.strictEqual(t.run('lives'), 0);
+    assert.strictEqual(t.run('mode'), 'lost');
+  },
+  'sell refunds in full between waves and half during one'() {
+    const t = load();
+    const refund = setup => t.run(`(() => { reset(); placeTower(spots[0].x, spots[0].y); ${setup}
+      const before = coins; sellTower(towers[0]); return coins - before; })()`);
+    assert.strictEqual(refund(''), 50);
+    assert.strictEqual(refund('startWave();'), 25);
+  },
   'First picks the enemy ahead on the same segment'() {
     const t = load();
     assert.strictEqual(t.run(pickFirst([0.2, 0.8])), 1);

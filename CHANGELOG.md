@@ -1,5 +1,12 @@
 # myTowerDef Changelog
 
+## Version 2.14.5
+
+### Boss penalty and refund text
+
+- A boss reaching the base now costs 3 lives instead of 1.
+- Help text now states the sell refund: full between waves, 50% during a wave.
+
 ## Version 2.14.4
 
 ### Targeting and achievement fixes

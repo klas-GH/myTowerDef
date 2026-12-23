@@ -13,6 +13,7 @@ const CONFIG = {
   splashDamage: 0.5,
   enemyHpMultiplier: 1.65,
   sellWavePenalty: 0.5,
+  bossLifeCost: 3,
   maxParticles: 120,
   maxShots: 200,
   towerSpriteW: 48,
@@ -815,7 +816,7 @@ function updateLevelHeading() {
   const heading = $("levelTitle");
   if (!heading) return;
   const number = String(currentLevel).padStart(2, "0");
-  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.4";
+  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.5";
 }
 
 // ---- v2.0.0 Persistence ----
@@ -1621,9 +1622,8 @@ function placeTower(x, y) {
   if (challengeMode) updateChallengeHUD();
 }
 
-// Sell/demolish a placed tower, refunding its full purchase cost plus every
-// upgrade cost already spent on it. No loss, no gain — just a reset of the
-// coins invested in that tower. Selling a tower that is no longer placed
+// Sell/demolish a placed tower, refunding its purchase and upgrade costs
+// (in full between waves, partly during a wave). Selling a tower that is no longer placed
 // (already sold or cleared by restart) is a safe no-op: no double refund.
 function sellTower(tower) {
   if (!tower || mode === "won" || mode === "lost") return;
@@ -1636,8 +1636,8 @@ function sellTower(tower) {
       return;
     }
   }
-  // 50% refund if selling while a wave is active; 100% refund if selling
-  // before any wave has started or in non-playing/preparation states.
+  // 50% refund while a wave is active; 100% refund before the first wave
+  // and between waves.
   const wasWaveStarted = currentWave >= 1;
   const penalty = (waveActive && wasWaveStarted) ? CONFIG.sellWavePenalty : 1.0;
   const refund = Math.floor(((tower.cost || 0) + (tower.totalUpgradeCost || 0)) * penalty);
@@ -1740,7 +1740,8 @@ function update(dt) {
   for (const enemy of enemies) {
     if (moveEnemy(enemy, dt)) {
       enemy.reachedBase = true;
-      lives--;
+      // A boss costs more; lives never drop below zero.
+      lives = Math.max(0, lives - (enemy.boss ? CONFIG.bossLifeCost : 1));
     }
   }
 

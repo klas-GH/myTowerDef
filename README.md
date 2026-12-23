@@ -2,12 +2,13 @@
 
 A lightweight, mobile-first tower defense mini-game.
 
-- Version: 2.14.4
+- Version: 2.14.5
 - Run: open index.html in a browser (or use Live Server)
 - Controls: pick a tower type, tap a green spot to place it, Start Wave, Restart
 - Towers: Archer (50, fast single-target), Cannon (60, heavy single-target), Magic (80, long-range; full damage to its target and half damage to enemies within 38px)
 - Targeting: tap a tower to select it, then pick its target priority (First / Strongest / Fastest / Nearest) from the upgrade panel. Changes are free and affect which enemy it attacks next.
-- Sell: tap a tower to select it, then Sell refunds its full purchase + upgrade cost.
+- Sell: tap a tower to select it, then Sell refunds its full purchase + upgrade cost between waves, or 50% during a wave.
+- Lives: you start with 6. An enemy reaching your base costs 1 life; a boss costs 3.
 - Wave preview: the wave panel shows the next wave's enemy types, counts, and reward before you start it.
 - Enemies: Standard (red), Runner (fast, low HP), Armored (slow, high HP). Each awards its own reward on defeat.
 - Levels: clear three waves to unlock the next of 12 maps, each with its own route, build spots, and scenery. Enemy numbers and stats rise as levels progress.
