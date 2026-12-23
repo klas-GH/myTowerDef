@@ -1,5 +1,11 @@
 # myTowerDef Changelog
 
+## Version 2.14.7
+
+### Challenge bar
+
+- Lives, coins and boss shield state now update during a wave.
+
 ## Version 2.14.6
 
 ### Battery, updates and project upkeep

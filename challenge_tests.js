@@ -35,6 +35,15 @@ const finishLastWave = `currentWave = 3; mode = 'playing'; waveActive = true;
 const loseNow = `mode = 'playing'; lives = 0; update(0.01);`;
 
 const tests = {
+  'the challenge bar updates during a wave'() {
+    const t = load();
+    t.run(`startChallenge('last_stand'); startWave(); update(0.01);`);
+    const bar = () => t.els.challengeHud.innerHTML;
+    t.run('lives = 4; coins = 123; refreshHud()');
+    assert.ok(bar().includes('❤️ 4') && bar().includes('💰 123'), 'lives and coins are stale');
+    t.run('challengeState.shieldBroken = true; refreshHud()');
+    assert.ok(bar().includes('broken'), 'shield state is stale');
+  },
   'picking a campaign level ends the challenge'() {
     const t = load();
     t.run(`startChallenge('endurance_trial'); showCampaignMenu();`);

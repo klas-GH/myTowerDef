@@ -661,8 +661,8 @@ function updateChallengeHUD() {
     '<div class="challenge-hud-title">⚔ ' + def.name + '</div>' +
     '<div class="challenge-hud-obj">' + objText + '</div>' +
     '<div class="challenge-hud-stats">' +
-      '<span>❤️ ' + s.lives + '</span>' +
-      '<span>💰 ' + s.coins + '</span>' +
+      '<span>❤️ ' + lives + '</span>' +
+      '<span>💰 ' + coins + '</span>' +
       '<span>🛡 ' + (s.shieldBroken ? "broken" : "intact") + '</span>' +
       '<span>🏆 ' + bestGlyph + " " + bestLabel + '</span>' +
     '</div>';
@@ -816,7 +816,7 @@ function updateLevelHeading() {
   const heading = $("levelTitle");
   if (!heading) return;
   const number = String(currentLevel).padStart(2, "0");
-  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.6";
+  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.7";
 }
 
 // ---- v2.0.0 Persistence ----
@@ -1361,7 +1361,8 @@ function reset() {
 // The values the HUD and panels show that can change while a wave runs.
 let lastHudState = "";
 function hudState() {
-  return [coins, lives, mode, currentWave, waveActive, spawned, enemies.length].join("|");
+  return [coins, lives, mode, currentWave, waveActive, spawned, enemies.length,
+    challengeState.shieldBroken].join("|");
 }
 
 // Called every frame: touching the DOM only on a change saves battery.
@@ -1376,6 +1377,7 @@ function updateUI() {
   updateTowerPicker();
   updateUpgradePanel();
   updateWaveInfo();
+  if (challengeMode) updateChallengeHUD();
 }
 
 function startWave() {
