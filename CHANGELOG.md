@@ -1,5 +1,11 @@
 # myTowerDef Changelog
 
+## Version 2.14.14
+
+### Install button
+
+- A small header button installs the app where the browser supports it, and shows the steps on iPhone.
+
 ## Version 2.14.13
 
 ### Install banner removed

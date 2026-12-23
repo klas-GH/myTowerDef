@@ -830,7 +830,7 @@ function updateLevelHeading() {
   const heading = $("levelTitle");
   if (!heading) return;
   const number = String(currentLevel).padStart(2, "0");
-  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.13";
+  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.14";
 }
 
 // ---- v2.0.0 Persistence ----
@@ -3038,3 +3038,33 @@ if (challengeContinueBtn) {
     closeChallengeResult();
   });
 }
+
+// Small header button for installing the app. It is shown only when the browser
+// offers an install prompt, or on iPhone/iPad, where installing is manual.
+(function setupInstallButton() {
+  const button = $("installHeaderBtn");
+  if (!button || typeof window === "undefined" || typeof navigator === "undefined") return;
+  const standalone = navigator.standalone === true ||
+    !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") ||
+    (/Macintosh/i.test(navigator.userAgent || "") && navigator.maxTouchPoints > 1);
+  let installPrompt = null;
+  button.hidden = standalone || !appleMobile;
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    button.hidden = standalone;
+  });
+  window.addEventListener("appinstalled", () => { button.hidden = true; });
+  button.addEventListener("click", () => {
+    if (!installPrompt) {
+      $("status").textContent = "To install: tap Share, then Add to Home Screen.";
+      return;
+    }
+    // A prompt can be used once; the browser sends a new event if it is offered again.
+    installPrompt.prompt();
+    installPrompt = null;
+    button.hidden = !appleMobile;
+  });
+})();
