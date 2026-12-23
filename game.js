@@ -352,8 +352,13 @@ const LEVELS = [
 ];
 const MAX_LEVEL = LEVELS.length;
 
-canvas.width = W;
-canvas.height = H;
+// Match the screen's pixel density so the map stays sharp. Game logic keeps
+// using W x H coordinates.
+const RENDER_SCALE = Math.min(3, Math.max(1, (typeof window !== "undefined" && window.devicePixelRatio) || 1));
+canvas.width = Math.round(W * RENDER_SCALE);
+canvas.height = Math.round(H * RENDER_SCALE);
+if (ctx.setTransform) ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+ctx.imageSmoothingEnabled = false; // crisp pixel art
 
 let currentLevel = 1;
 let currentRun = 1;
@@ -817,7 +822,7 @@ function updateLevelHeading() {
   const heading = $("levelTitle");
   if (!heading) return;
   const number = String(currentLevel).padStart(2, "0");
-  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.8";
+  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.9";
 }
 
 // ---- v2.0.0 Persistence ----
@@ -1815,6 +1820,7 @@ function update(dt) {
         x: tower.x,
         y: tower.y,
         target,
+        type: tower.type,
         damage: tower.damage,
         splashRadius: tower.type === "magic" ? TOWER_TYPES.magic.splashRadius : 0,
         splashDamage: tower.type === "magic" ? TOWER_TYPES.magic.splashDamage : 0,
@@ -2215,20 +2221,23 @@ function draw() {
 
   drawMapLandmarks();
 
-  // Build spots
+  // Build spots: stone pads, marked with a plus while empty.
+  const disc = (x, y, r, color) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
   for (const spot of spots) {
     const occupied = towers.some(t => distance(t, spot) < 1);
-
-    ctx.beginPath();
-    ctx.arc(spot.x, spot.y, 12, 0, Math.PI * 2);
-    ctx.fillStyle = occupied ? "#2563eb" : "#4ade80";
-    ctx.fill();
+    disc(spot.x, spot.y + 2, 15, "rgba(0,0,0,0.3)");
+    disc(spot.x, spot.y, 14, "#94a3b8");
+    disc(spot.x, spot.y, 11, occupied ? "#475569" : "#64748b");
 
     if (!occupied) {
-      ctx.fillStyle = "#14532d";
-      ctx.font = "bold 16px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("+", spot.x, spot.y + 5);
+      ctx.fillStyle = "#bbf7d0";
+      ctx.fillRect(spot.x - 6, spot.y - 1.5, 12, 3);
+      ctx.fillRect(spot.x - 1.5, spot.y - 6, 3, 12);
     }
   }
 
@@ -2331,12 +2340,11 @@ for (const tower of towers) {
       ctx.stroke();
     }
 
-    if (tower.level > 1) {
-      ctx.fillStyle = "#fef08a";
-      ctx.font = "bold 10px sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(tower.level, tower.x, tower.y - 7);
+    // One dot per tower level.
+    for (let n = 0; n < tower.level; n++) {
+      const dotX = tower.x + (n - (tower.level - 1) / 2) * 7;
+      disc(dotX, tower.y + 20, 3, "#0f172a");
+      disc(dotX, tower.y + 20, 2, "#fde047");
     }
   }
 
@@ -2395,10 +2403,24 @@ for (const tower of towers) {
   // Projectiles
   if (!settings.reducedMotion) {
     for (const shot of shots) {
-      ctx.fillStyle = shot.splashRadius > 0 ? "#c084fc" : "#fef08a";
-      ctx.beginPath();
-      ctx.arc(shot.x, shot.y, shot.splashRadius > 0 ? 4 : 3, 0, Math.PI * 2);
-      ctx.fill();
+      if (shot.type === "cannon") {
+        disc(shot.x, shot.y, 4.5, "#111827");
+        disc(shot.x - 1.5, shot.y - 1.5, 1.5, "#9ca3af");
+      } else if (shot.type === "magic") {
+        disc(shot.x, shot.y, 7, "rgba(192,132,252,0.35)");
+        disc(shot.x, shot.y, 3.5, "#e9d5ff");
+      } else {
+        // Arrow pointing at its target.
+        const d = distance(shot, shot.target) || 1;
+        const ux = (shot.target.x - shot.x) / d, uy = (shot.target.y - shot.y) / d;
+        ctx.beginPath();
+        ctx.moveTo(shot.x - ux * 9, shot.y - uy * 9);
+        ctx.lineTo(shot.x, shot.y);
+        ctx.strokeStyle = "#fef3c7";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        disc(shot.x, shot.y, 2, "#e5e7eb");
+      }
     }
   }
 }

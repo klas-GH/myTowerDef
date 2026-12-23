@@ -1,5 +1,12 @@
 # myTowerDef Changelog
 
+## Version 2.14.9
+
+### Graphics
+
+- Sharp rendering on high-density screens.
+- Stone build pads, tower level dots, and a different projectile for each tower.
+
 ## Version 2.14.8
 
 ### Late-round balance
