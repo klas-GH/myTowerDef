@@ -168,7 +168,7 @@ assertEq('init_enemiesToSpawn', ctx.__api.enemiesToSpawn, 8);
 assertEq('init_enemyHp', ctx.__api.enemyHp, 57.75);
 assertEq('init_enemySpeed', ctx.__api.enemySpeed, 30.8);
 assertEq('init_waveReward', ctx.__api.waveReward, 30);
-assert('live_heading_uses_v2145', els.levelTitle.textContent.includes('v2.14.5'));
+assert('live_heading_uses_v2146', els.levelTitle.textContent.includes('v2.14.6'));
 
 // Wave definitions used by spawning must match the previewed values.
 assertEq('wave1_hp', ctx.__api.WAVE_DEFS[0].enemyHp, 35);
@@ -1048,12 +1048,12 @@ report.checks.push({name:'victory_defeat_reject_targeting', ok: true});
 report.checks.push({name:'wave_preview_unchanged', ok: true});
 
 report.checks.push({name:'lives_baseline_v192', ok: ctx.__api.lives === 6});
-report.checks.push({name:'html_v2145_round_modal', ok: !!html && html.includes('v2.14.5') && html.includes('id="levelTitle"') && html.includes('id="roundOverlay"') && html.includes('id="gameOverOverlay"') && html.includes('id="coins">80')});
+report.checks.push({name:'html_v2146_round_modal', ok: !!html && html.includes('v2.14.6') && html.includes('id="levelTitle"') && html.includes('id="roundOverlay"') && html.includes('id="gameOverOverlay"') && html.includes('id="coins">80')});
 report.checks.push({name:'all_result_overlays_are_centered_fixed_layers', ok: !!css && css.includes('.round-overlay {') && css.includes('position: fixed;') && css.includes('.round-overlay[hidden]') && html.includes('id="gameOverOverlay" class="round-overlay"') && html.includes('id="challengeOverlay" class="round-overlay"')});
 report.checks.push({name:'tower_picker_shows_updated_prices_and_magic_feature', ok: !!html && html.includes('<span class="tcost">60 coins</span>') && html.includes('<span class="tfeature">Splash damage</span>')});
-report.checks.push({name:'manifest_v2145', ok: !!manifest && manifest.includes('"version":  "2.14.5"')});
-report.checks.push({name:'sw_v2145', ok: !!sw && sw.includes('v2.14.5')});
-report.checks.push({name:'docs_v2145', ok: (!!qg && qg.includes('v2.14.5')) || (!!readme && readme.includes('2.14.5'))});
+report.checks.push({name:'manifest_v2146', ok: !!manifest && manifest.includes('"version":  "2.14.6"')});
+report.checks.push({name:'sw_v2146', ok: !!sw && sw.includes('v2.14.6')});
+report.checks.push({name:'docs_v2146', ok: (!!qg && qg.includes('v2.14.6')) || (!!readme && readme.includes('2.14.6'))});
 report.checks.push({name:'twelve_unique_level_maps', ok: ctx.__api.LEVELS.length === 12 && new Set(ctx.__api.LEVELS.map(level => JSON.stringify(level.path))).size === 12 && new Set(ctx.__api.LEVELS.map(level => level.theme)).size === 12});
 const coralBay = ctx.__api.LEVELS[1];
 const coralBaySpotClearance = coralBay.spots.every(spot => coralBay.path.slice(1).every((end, index) => {
@@ -1749,11 +1749,11 @@ ctx.window.dispatchEvent(promptEvent);
 report.checks.push({name:'install_native_event_updates_banner_action', ok: installApi.nativeInstallAvailable && !els.installBanner.hidden && els.installBtn.textContent === 'Install'});
 delete ctx.navigator;
 
-// Version metadata is at v2.14.5 across all app entry points.
-report.checks.push({name:'html_v2145', ok: !!html && html.includes('v2.14.5')});
-report.checks.push({name:'manifest_v2145', ok: !!manifest && manifest.includes('"version":  "2.14.5"')});
-report.checks.push({name:'sw_v2145', ok: !!sw && sw.includes('v2.14.5')});
-report.checks.push({name:'docs_v2145', ok: (!!qg && qg.includes('v2.14.5')) || (!!readme && readme.includes('2.14.5'))});
+// Version metadata is at v2.14.6 across all app entry points.
+report.checks.push({name:'html_v2146', ok: !!html && html.includes('v2.14.6')});
+report.checks.push({name:'manifest_v2146', ok: !!manifest && manifest.includes('"version":  "2.14.6"')});
+report.checks.push({name:'sw_v2146', ok: !!sw && sw.includes('v2.14.6')});
+report.checks.push({name:'docs_v2146', ok: (!!qg && qg.includes('v2.14.6')) || (!!readme && readme.includes('2.14.6'))});
 
 // ---- Background and unit asset regression tests ----
 // The generator produces one themed background PNG per level

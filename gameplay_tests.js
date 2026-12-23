@@ -46,6 +46,16 @@ const leak = (boss, lives) => `reset(); mode = 'playing'; waveActive = true; cur
   enemies = [{ x: 0, y: 0, point: path.length, speed: 0, hp: 100, boss: ${boss} }]; update(0.01);`;
 
 const tests = {
+  'the wave panel is rewritten only when something changes'() {
+    const t = load();
+    t.run('reset(); startWave(); update(0.01)');
+    let writes = 0, html = '';
+    Object.defineProperty(t.els.waveInfo, 'innerHTML', { get: () => html, set: v => { writes++; html = v; } });
+    t.run('for (let i = 0; i < 20; i++) update(0.001)');
+    assert.strictEqual(writes, 0);
+    t.run('lives--; refreshHud()');
+    assert.strictEqual(writes, 1);
+  },
   'a boss reaching the base costs 3 lives'() {
     const t = load();
     t.run(leak(true, 6));

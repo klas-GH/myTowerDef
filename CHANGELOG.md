@@ -1,5 +1,13 @@
 # myTowerDef Changelog
 
+## Version 2.14.6
+
+### Battery, updates and project upkeep
+
+- The HUD and panels are redrawn only when their values change.
+- The service worker loads the latest files when online and falls back to the cache.
+- Removed old test logs, added a GitHub Actions test run and an MIT license.
+
 ## Version 2.14.5
 
 ### Boss penalty and refund text

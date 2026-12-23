@@ -816,7 +816,7 @@ function updateLevelHeading() {
   const heading = $("levelTitle");
   if (!heading) return;
   const number = String(currentLevel).padStart(2, "0");
-  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.5";
+  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.6";
 }
 
 // ---- v2.0.0 Persistence ----
@@ -1358,7 +1358,19 @@ function reset() {
   updateChallengeHUD();
 }
 
+// The values the HUD and panels show that can change while a wave runs.
+let lastHudState = "";
+function hudState() {
+  return [coins, lives, mode, currentWave, waveActive, spawned, enemies.length].join("|");
+}
+
+// Called every frame: touching the DOM only on a change saves battery.
+function refreshHud() {
+  if (hudState() !== lastHudState) updateUI();
+}
+
 function updateUI() {
+  lastHudState = hudState();
   $("coins").textContent = coins;
   $("lives").textContent = lives;
   updateTowerPicker();
@@ -1746,7 +1758,7 @@ function update(dt) {
   }
 
   enemies = enemies.filter(e => !e.reachedBase);
-  updateUI();
+  refreshHud();
 
   if (lives <= 0) {
     mode = "lost";
@@ -1849,7 +1861,7 @@ function update(dt) {
   if (shots.length > MAX_SHOTS) shots = shots.slice(0, MAX_SHOTS);
   if (particles.length > MAX_PARTICLES) particles = particles.slice(0, MAX_PARTICLES);
   if (challengeMode && activeChallenge) challengeState.coins = coins;
-  updateUI();
+  refreshHud();
 
   if (spawned === enemiesToSpawn && enemies.length === 0) {
     waveActive = false;

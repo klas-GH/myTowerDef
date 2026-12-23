@@ -1,0 +1,17 @@
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node --check game.js && node --check sw.js
+      - run: node smoke_quick.js
+      - run: node smoke_assets.js
+      - run: node challenge_tests.js
+      - run: node gameplay_tests.js
+      - run: node sw_tests.js
+      - run: node regression.js
