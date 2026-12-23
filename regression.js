@@ -168,7 +168,7 @@ assertEq('init_enemiesToSpawn', ctx.__api.enemiesToSpawn, 8);
 assertEq('init_enemyHp', ctx.__api.enemyHp, 57.75);
 assertEq('init_enemySpeed', ctx.__api.enemySpeed, 30.8);
 assertEq('init_waveReward', ctx.__api.waveReward, 30);
-assert('live_heading_uses_v2143', els.levelTitle.textContent.includes('v2.14.3'));
+assert('live_heading_uses_v2144', els.levelTitle.textContent.includes('v2.14.4'));
 
 // Wave definitions used by spawning must match the previewed values.
 assertEq('wave1_hp', ctx.__api.WAVE_DEFS[0].enemyHp, 35);
@@ -1048,12 +1048,12 @@ report.checks.push({name:'victory_defeat_reject_targeting', ok: true});
 report.checks.push({name:'wave_preview_unchanged', ok: true});
 
 report.checks.push({name:'lives_baseline_v192', ok: ctx.__api.lives === 6});
-report.checks.push({name:'html_v2143_round_modal', ok: !!html && html.includes('v2.14.3') && html.includes('id="levelTitle"') && html.includes('id="roundOverlay"') && html.includes('id="gameOverOverlay"') && html.includes('id="coins">80')});
+report.checks.push({name:'html_v2144_round_modal', ok: !!html && html.includes('v2.14.4') && html.includes('id="levelTitle"') && html.includes('id="roundOverlay"') && html.includes('id="gameOverOverlay"') && html.includes('id="coins">80')});
 report.checks.push({name:'all_result_overlays_are_centered_fixed_layers', ok: !!css && css.includes('.round-overlay {') && css.includes('position: fixed;') && css.includes('.round-overlay[hidden]') && html.includes('id="gameOverOverlay" class="round-overlay"') && html.includes('id="challengeOverlay" class="round-overlay"')});
 report.checks.push({name:'tower_picker_shows_updated_prices_and_magic_feature', ok: !!html && html.includes('<span class="tcost">60 coins</span>') && html.includes('<span class="tfeature">Splash damage</span>')});
-report.checks.push({name:'manifest_v2143', ok: !!manifest && manifest.includes('"version":  "2.14.3"')});
-report.checks.push({name:'sw_v2143', ok: !!sw && sw.includes('v2.14.3')});
-report.checks.push({name:'docs_v2143', ok: (!!qg && qg.includes('v2.14.3')) || (!!readme && readme.includes('2.14.3'))});
+report.checks.push({name:'manifest_v2144', ok: !!manifest && manifest.includes('"version":  "2.14.4"')});
+report.checks.push({name:'sw_v2144', ok: !!sw && sw.includes('v2.14.4')});
+report.checks.push({name:'docs_v2144', ok: (!!qg && qg.includes('v2.14.4')) || (!!readme && readme.includes('2.14.4'))});
 report.checks.push({name:'twelve_unique_level_maps', ok: ctx.__api.LEVELS.length === 12 && new Set(ctx.__api.LEVELS.map(level => JSON.stringify(level.path))).size === 12 && new Set(ctx.__api.LEVELS.map(level => level.theme)).size === 12});
 const coralBay = ctx.__api.LEVELS[1];
 const coralBaySpotClearance = coralBay.spots.every(spot => coralBay.path.slice(1).every((end, index) => {
@@ -1134,7 +1134,7 @@ api.statsState.levelCoinsSpent = 0;
 api.achievements = [];
 const restoredSuccessfully = api.restoreSavedGame();
 api.reset();
-report.checks.push({name:'save_restore_campaign_settings_stats_and_achievements', ok: savedSuccessfully && restoredSuccessfully && api.currentRun === 7 && api.currentLevel === 4 && api.currentLevelData === api.LEVELS[3] && api.settings.soundEnabled === false && api.settings.musicEnabled === false && api.settings.reducedMotion === true && api.statsState.roundsCompleted === 3 && api.statsState.levelCoinsSpent === 125 && api.achievements.includes('first_defense')});
+report.checks.push({name:'save_restore_campaign_settings_stats_and_achievements', ok: savedSuccessfully && restoredSuccessfully && api.currentRun === 7 && api.currentLevel === 4 && api.currentLevelData === api.LEVELS[3] && api.settings.soundEnabled === false && api.settings.musicEnabled === false && api.settings.reducedMotion === true && api.statsState.roundsCompleted === 3 && api.statsState.levelCoinsSpent === 0 && api.achievements.includes('first_defense')});
 report.checks.push({name:'background_music_setting_present_and_separate', ok: !!html && html.includes('id="musicToggle"') && jsSource.includes('settings.musicEnabled = musicToggleEl.checked')});
 let musicOscillatorStarts = 0;
 const musicGainTargets = [];
@@ -1249,7 +1249,7 @@ api.mode = 'playing';
 api.waveActive = true;
 api.spawned = 3;
 api.enemiesToSpawn = 3;
-api.towers = [{x:100,y:100,type:'magic',range:tt.magic.range,damage:tt.magic.damage,cooldown:0,baseCooldown:tt.magic.cooldown}];
+api.towers = [{x:100,y:100,type:'magic',targeting:'nearest',range:tt.magic.range,damage:tt.magic.damage,cooldown:0,baseCooldown:tt.magic.cooldown}];
 const magicPrimary = {x:100,y:100,point:1,speed:0,hp:100,maxHp:100,type:'standard',reward:0};
 const magicSplashKill = {x:125,y:100,point:1,speed:0,hp:10,maxHp:10,type:'runner',reward:7};
 const magicFarEnemy = {x:145,y:100,point:1,speed:0,hp:100,maxHp:100,type:'standard',reward:0};
@@ -1266,7 +1266,7 @@ api.mode = 'playing';
 api.waveActive = true;
 api.spawned = 2;
 api.enemiesToSpawn = 2;
-api.towers = [{x:100,y:100,type:'cannon',range:tt.cannon.range,damage:tt.cannon.damage,cooldown:0,baseCooldown:tt.cannon.cooldown}];
+api.towers = [{x:100,y:100,type:'cannon',targeting:'nearest',range:tt.cannon.range,damage:tt.cannon.damage,cooldown:0,baseCooldown:tt.cannon.cooldown}];
 const cannonPrimary = {x:100,y:100,point:1,speed:0,hp:100,maxHp:100,type:'standard',reward:0};
 const cannonNearby = {x:125,y:100,point:1,speed:0,hp:100,maxHp:100,type:'standard',reward:0};
 api.enemies = [cannonPrimary, cannonNearby];
@@ -1749,11 +1749,11 @@ ctx.window.dispatchEvent(promptEvent);
 report.checks.push({name:'install_native_event_updates_banner_action', ok: installApi.nativeInstallAvailable && !els.installBanner.hidden && els.installBtn.textContent === 'Install'});
 delete ctx.navigator;
 
-// Version metadata is at v2.14.3 across all app entry points.
-report.checks.push({name:'html_v2143', ok: !!html && html.includes('v2.14.3')});
-report.checks.push({name:'manifest_v2143', ok: !!manifest && manifest.includes('"version":  "2.14.3"')});
-report.checks.push({name:'sw_v2143', ok: !!sw && sw.includes('v2.14.3')});
-report.checks.push({name:'docs_v2143', ok: (!!qg && qg.includes('v2.14.3')) || (!!readme && readme.includes('2.14.3'))});
+// Version metadata is at v2.14.4 across all app entry points.
+report.checks.push({name:'html_v2144', ok: !!html && html.includes('v2.14.4')});
+report.checks.push({name:'manifest_v2144', ok: !!manifest && manifest.includes('"version":  "2.14.4"')});
+report.checks.push({name:'sw_v2144', ok: !!sw && sw.includes('v2.14.4')});
+report.checks.push({name:'docs_v2144', ok: (!!qg && qg.includes('v2.14.4')) || (!!readme && readme.includes('2.14.4'))});
 
 // ---- Background and unit asset regression tests ----
 // The generator produces one themed background PNG per level

@@ -1,5 +1,12 @@
 # myTowerDef Changelog
 
+## Version 2.14.4
+
+### Targeting and achievement fixes
+
+- "First" now picks the enemy furthest ahead, including on the same path segment.
+- Coins spent no longer add up across restarts toward the big spender achievement.
+
 ## Version 2.14.3
 
 ### Challenge mode fixes

@@ -169,7 +169,9 @@ function pickTarget(tower, list) {
     let key;
     if (mode.id === "first") {
       // First = progressed furthest along the path, so the HIGHEST point wins.
-      key = -e.point;
+      // Within the same segment, less distance to the next waypoint is ahead.
+      const next = path[e.point];
+      key = -e.point * 10000 + (next ? distance(e, next) : 0);
     } else if (mode.id === "strongest") {
       key = -e.hp; // higher HP sorts first
     } else if (mode.id === "fastest") {
@@ -813,7 +815,7 @@ function updateLevelHeading() {
   const heading = $("levelTitle");
   if (!heading) return;
   const number = String(currentLevel).padStart(2, "0");
-  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.3";
+  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.4";
 }
 
 // ---- v2.0.0 Persistence ----
@@ -1312,6 +1314,8 @@ function reset() {
     const levelBonus = Math.floor(80 * 0.03 * (currentLevel - 1));
     coins = 80 + levelBonus;
     lives = 6;
+    // A fresh attempt starts its own "coins spent in one level" count.
+    statsState.levelCoinsSpent = 0;
   }
   towers = [];
   enemies = [];
