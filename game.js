@@ -830,7 +830,7 @@ function updateLevelHeading() {
   const heading = $("levelTitle");
   if (!heading) return;
   const number = String(currentLevel).padStart(2, "0");
-  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.15";
+  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.16";
 }
 
 // ---- v2.0.0 Persistence ----
@@ -2739,7 +2739,10 @@ canvas.addEventListener("click", event => {
   // Tapping an existing tower selects it for inspection and upgrade.
   // It must never trigger a new placement. Selecting also opens the
   // context-style upgrade popup explicitly.
-  const clickedTower = towers.find(t => distance(t, { x, y }) < 15);
+  // Towers and empty pads share one finger-sized tap radius, so a tap near a
+  // tower can never open the build menu for its pad. Pads are 70+ units apart.
+  const TAP_RADIUS = 24;
+  const clickedTower = towers.find(t => distance(t, { x, y }) < TAP_RADIUS);
   if (clickedTower) {
     selectedTower = clickedTower;
     showPanel();
@@ -2749,7 +2752,7 @@ canvas.addEventListener("click", event => {
   }
 
   // Tapping an empty + pad opens the tower chooser for that location.
-  const buildSpot = spots.find(s => distance(s, { x, y }) < 20);
+  const buildSpot = spots.find(s => distance(s, { x, y }) < TAP_RADIUS);
   if (buildSpot) {
     selectedTower = null;
     hidePanel();

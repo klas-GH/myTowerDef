@@ -185,6 +185,14 @@ with sync_playwright() as p:
         check("changing the target keeps the tower menu open", shown(page, "#sellBtn"))
         page.touchscreen.tap(5, 5); page.wait_for_timeout(400)
         check("a tap outside closes it and opens nothing else", not shown(page, "#sellBtn") and not shown(page, "#towerPicker"))
+        page.evaluate("() => { hidePanel(); closeBuildMenu(); reset(); coins = 999; selectedTowerType = 'archer'; placeTower(spots[0].x, spots[0].y); }")
+        edges = True
+        for dx, dy in [(0, -22), (0, 22), (-22, 0), (22, 0), (15, 15)]:
+            page.evaluate("() => { hidePanel(); closeBuildMenu(); selectedTower = null; }")
+            finger(f"({{ x: spots[0].x + {dx}, y: spots[0].y + {dy} }})")
+            edges = edges and shown(page, "#sellBtn") and not shown(page, "#towerPicker")
+        check(f"a tap on the edge of a tower opens its upgrade menu ({width}x{height})", edges)
+        page.evaluate("() => { hidePanel(); closeBuildMenu(); }")
         check(f"a tap on a pad or tower only opens its menu ({width}x{height})", clean)
         context.close()
     print("--- install button")

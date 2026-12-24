@@ -1,5 +1,11 @@
 # myTowerDef Changelog
 
+## Version 2.14.16
+
+### Tapping built towers
+
+- Tapping near the edge of a tower now opens its upgrade menu, not the build menu.
+
 ## Version 2.14.15
 
 ### Touch taps
