@@ -1,5 +1,11 @@
 # myTowerDef Changelog
 
+## Version 2.14.15
+
+### Touch taps
+
+- A finger tap on a pad or tower no longer also presses a button in the popup that opens.
+
 ## Version 2.14.14
 
 ### Install button

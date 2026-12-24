@@ -168,7 +168,7 @@ assertEq('init_enemiesToSpawn', ctx.__api.enemiesToSpawn, 8);
 assertEq('init_enemyHp', ctx.__api.enemyHp, 57.75);
 assertEq('init_enemySpeed', ctx.__api.enemySpeed, 30.8);
 assertEq('init_waveReward', ctx.__api.waveReward, 30);
-assert('live_heading_uses_v21414', els.levelTitle.textContent.includes('v2.14.14'));
+assert('live_heading_uses_v21415', els.levelTitle.textContent.includes('v2.14.15'));
 
 // Wave definitions used by spawning must match the previewed values.
 assertEq('wave1_hp', ctx.__api.WAVE_DEFS[0].enemyHp, 35);
@@ -1048,12 +1048,12 @@ report.checks.push({name:'victory_defeat_reject_targeting', ok: true});
 report.checks.push({name:'wave_preview_unchanged', ok: true});
 
 report.checks.push({name:'lives_baseline_v192', ok: ctx.__api.lives === 6});
-report.checks.push({name:'html_v21414_round_modal', ok: !!html && html.includes('v2.14.14') && html.includes('id="levelTitle"') && html.includes('id="roundOverlay"') && html.includes('id="gameOverOverlay"') && html.includes('id="coins">80')});
+report.checks.push({name:'html_v21415_round_modal', ok: !!html && html.includes('v2.14.15') && html.includes('id="levelTitle"') && html.includes('id="roundOverlay"') && html.includes('id="gameOverOverlay"') && html.includes('id="coins">80')});
 report.checks.push({name:'all_result_overlays_are_centered_fixed_layers', ok: !!css && css.includes('.round-overlay {') && css.includes('position: fixed;') && css.includes('.round-overlay[hidden]') && html.includes('id="gameOverOverlay" class="round-overlay"') && html.includes('id="challengeOverlay" class="round-overlay"')});
 report.checks.push({name:'tower_picker_shows_updated_prices_and_magic_feature', ok: !!html && html.includes('<span class="tcost">60 coins</span>') && html.includes('<span class="tfeature">Splash damage</span>')});
-report.checks.push({name:'manifest_v21414', ok: !!manifest && manifest.includes('"version":  "2.14.14"')});
-report.checks.push({name:'sw_v21414', ok: !!sw && sw.includes('v2.14.14')});
-report.checks.push({name:'docs_v21414', ok: (!!qg && qg.includes('v2.14.14')) || (!!readme && readme.includes('2.14.14'))});
+report.checks.push({name:'manifest_v21415', ok: !!manifest && manifest.includes('"version":  "2.14.15"')});
+report.checks.push({name:'sw_v21415', ok: !!sw && sw.includes('v2.14.15')});
+report.checks.push({name:'docs_v21415', ok: (!!qg && qg.includes('v2.14.15')) || (!!readme && readme.includes('2.14.15'))});
 report.checks.push({name:'twelve_unique_level_maps', ok: ctx.__api.LEVELS.length === 12 && new Set(ctx.__api.LEVELS.map(level => JSON.stringify(level.path))).size === 12 && new Set(ctx.__api.LEVELS.map(level => level.theme)).size === 12});
 const coralBay = ctx.__api.LEVELS[1];
 const coralBaySpotClearance = coralBay.spots.every(spot => coralBay.path.slice(1).every((end, index) => {
@@ -1625,11 +1625,11 @@ report.checks.push({name:'controls_use_three_columns', ok: !!css && css.includes
 // The app has no install prompt of its own; the browser menu handles installing.
 report.checks.push({name:'no_custom_install_ui', ok: !/install(Banner|Later)/.test(html + fs.readFileSync('game.js', 'utf8') + css)});
 
-// Version metadata is at v2.14.14 across all app entry points.
-report.checks.push({name:'html_v21414', ok: !!html && html.includes('v2.14.14')});
-report.checks.push({name:'manifest_v21414', ok: !!manifest && manifest.includes('"version":  "2.14.14"')});
-report.checks.push({name:'sw_v21414', ok: !!sw && sw.includes('v2.14.14')});
-report.checks.push({name:'docs_v21414', ok: (!!qg && qg.includes('v2.14.14')) || (!!readme && readme.includes('2.14.14'))});
+// Version metadata is at v2.14.15 across all app entry points.
+report.checks.push({name:'html_v21415', ok: !!html && html.includes('v2.14.15')});
+report.checks.push({name:'manifest_v21415', ok: !!manifest && manifest.includes('"version":  "2.14.15"')});
+report.checks.push({name:'sw_v21415', ok: !!sw && sw.includes('v2.14.15')});
+report.checks.push({name:'docs_v21415', ok: (!!qg && qg.includes('v2.14.15')) || (!!readme && readme.includes('2.14.15'))});
 
 // ---- Background and unit asset regression tests ----
 // The generator produces one themed background PNG per level

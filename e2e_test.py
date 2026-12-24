@@ -164,6 +164,29 @@ with sync_playwright() as p:
             check("game loads offline", False)
         offline.clear()
         context.close()
+    print("--- finger taps")
+    for width, height in [(390, 844), (360, 640), (820, 1180)]:
+        context = browser.new_context(viewport={"width": width, "height": height}, has_touch=True)
+        page = context.new_page()
+        page.goto(URL); page.wait_for_timeout(600)
+        def finger(expr):
+            x, y = page.evaluate(f"() => {{ const p = {expr}, r = canvas.getBoundingClientRect(); return [r.left + p.x * r.width / W, r.top + p.y * r.height / H]; }}")
+            page.touchscreen.tap(x, y); page.wait_for_timeout(400)
+        clean = True
+        for i in range(page.evaluate("spots.length")):
+            page.evaluate("() => { hidePanel(); closeBuildMenu(); reset(); coins = 999; }")
+            finger(f"spots[{i}]")
+            clean = clean and shown(page, "#towerPicker") and page.evaluate("towers.length === 0")
+            page.evaluate(f"() => {{ closeBuildMenu(); selectedTowerType = 'archer'; placeTower(spots[{i}].x, spots[{i}].y); }}")
+            finger("towers[0]")
+            clean = clean and shown(page, "#sellBtn") and page.evaluate("towers.length === 1 && towers[0].level === 1 && towers[0].targeting === 'first'")
+        page.evaluate("() => { coins = 999; }")
+        page.locator("#targetingPicker button").nth(1).tap()
+        check("changing the target keeps the tower menu open", shown(page, "#sellBtn"))
+        page.touchscreen.tap(5, 5); page.wait_for_timeout(400)
+        check("a tap outside closes it and opens nothing else", not shown(page, "#sellBtn") and not shown(page, "#towerPicker"))
+        check(f"a tap on a pad or tower only opens its menu ({width}x{height})", clean)
+        context.close()
     print("--- install button")
     offer = """() => { window.prompted = 0; const e = new Event('beforeinstallprompt', { cancelable: true });
       e.prompt = () => { window.prompted++; }; window.dispatchEvent(e); }"""

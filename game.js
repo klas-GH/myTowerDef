@@ -830,7 +830,7 @@ function updateLevelHeading() {
   const heading = $("levelTitle");
   if (!heading) return;
   const number = String(currentLevel).padStart(2, "0");
-  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.14";
+  heading.textContent = "ROUND #" + currentRun + " · LEVEL " + number + " · " + currentLevelData.name.toUpperCase() + " · v2.14.15";
 }
 
 // ---- v2.0.0 Persistence ----
@@ -2729,7 +2729,9 @@ function setPause(state) {
 }
 $("roundContinue").addEventListener("click", closeRoundNotice);
 
-canvas.addEventListener("pointerdown", event => {
+// "click" fires after the finger lifts. Opening a popup on "pointerdown" let the
+// same tap land on whatever button appeared under the finger.
+canvas.addEventListener("click", event => {
   const rect = canvas.getBoundingClientRect();
   const x = (event.clientX - rect.left) * W / rect.width;
   const y = (event.clientY - rect.top) * H / rect.height;
@@ -2806,8 +2808,10 @@ $("towerPicker").addEventListener("click", event => {
 // taps on panel content (upgrade, sell, targeting) stay inside the popup.
 const panelOverlay = $("panelOverlay");
 if (panelOverlay) {
-  panelOverlay.addEventListener("pointerdown", event => {
+  panelOverlay.addEventListener("click", event => {
     // Guarded so non-DOM contexts (deterministic test harness) never crash.
+    // A button redrawn by its own click is detached by now: that was a panel tap.
+    if (event.target && event.target.isConnected === false) return;
     if (event.target && typeof event.target.closest === "function" && event.target.closest("#upgradePanel, #buildPanel, #settingsPanel")) return; // panel content tap
     if (buildMenuOpen) closeBuildMenu();
     const settingsPanel = $("settingsPanel");
